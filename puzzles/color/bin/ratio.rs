@@ -33,7 +33,7 @@ fn main()
 
                 println!("? {size:} {density:} {color_count:}");
 
-                let Some(report) = arc::analyze::gauge::<_, Audit<_>, Field<_>, Queue<_>, Cache<_>, Probe<_>>(model, TIMEOUT, Some(color::validate)) else
+                let Some(report) = arc::analyze::gauge::<_, Audit<_>, Field<_>, Queue<_>, Cache<_>, Probe<_>>(model, TIMEOUT, color::validate) else
                 {
                     continue;
                 };

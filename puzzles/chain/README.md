@@ -16,7 +16,7 @@ The field, queue, and cache components are each versioned independently. Earlier
 
 A `tick` controls the scale of the puzzle. The chain size is `N = 100 * tick`. For cross-module benchmarking, `N = 400` is used.
 
-Mean reported in milliseconds. Standard deviation reported in % of the mean. 
+All means reported in milliseconds. Standard deviation reported in % of the mean. 
 
 ### Cross-Solver Benchmark
 
@@ -24,560 +24,599 @@ Reference using `minizinc` with [model.mzn](zinc/model.mzn) from [solver-bench.c
 
 ![solver_bench_plot](media/solver-bench-plot.svg)
 
-| tick   | name      | v   |   st mean |   st stdv |   sv mean |   sv stdv |
-|:-------|:----------|:----|----------:|----------:|----------:|----------:|
-| `10`   | `gecode`  | `-` |         5 |       2.5 |         7 |       3.0 |
-| `10`   | `cp-sat`  | `-` |         0 |       0.0 |       296 |       0.4 |
-| `10`   | `kernel`  | `0` |        14 |       1.1 |       455 |       1.4 |
-| `10`   | `chuffed` | `-` |      1342 |       0.7 |        62 |       3.0 |
-| `9`    | `gecode`  | `-` |         5 |      14.7 |         5 |       6.5 |
-| `9`    | `cp-sat`  | `-` |         0 |       0.0 |       241 |       0.3 |
-| `9`    | `kernel`  | `0` |        12 |       5.3 |       336 |       0.9 |
-| `9`    | `chuffed` | `-` |      1088 |       0.6 |        49 |       2.2 |
-| `8`    | `gecode`  | `-` |         4 |       1.3 |         4 |       7.8 |
-| `8`    | `cp-sat`  | `-` |         0 |       0.0 |       197 |       7.7 |
-| `8`    | `kernel`  | `0` |        10 |       6.2 |       244 |       0.8 |
-| `8`    | `chuffed` | `-` |       855 |       0.6 |        38 |       1.9 |
-| `7`    | `gecode`  | `-` |         3 |       1.5 |         3 |       1.6 |
-| `7`    | `cp-sat`  | `-` |         0 |       0.0 |       146 |       1.1 |
-| `7`    | `kernel`  | `0` |         7 |       4.4 |       204 |       2.6 |
-| `7`    | `chuffed` | `-` |       644 |       0.5 |        27 |       2.6 |
-| `6`    | `gecode`  | `-` |         3 |       3.2 |         3 |       4.5 |
-| `6`    | `cp-sat`  | `-` |         0 |       0.0 |       109 |       1.6 |
-| `6`    | `kernel`  | `0` |         5 |       2.4 |       130 |       1.0 |
-| `6`    | `chuffed` | `-` |       478 |       1.1 |        20 |       2.8 |
-| `5`    | `gecode`  | `-` |         3 |       1.4 |         2 |       1.7 |
-| `5`    | `cp-sat`  | `-` |         0 |       0.0 |        75 |       0.4 |
-| `5`    | `kernel`  | `0` |         4 |       6.1 |        74 |       1.2 |
-| `5`    | `chuffed` | `-` |       331 |       0.6 |        13 |       3.5 |
-| `4`    | `gecode`  | `-` |         2 |       3.4 |         1 |       2.6 |
-| `4`    | `kernel`  | `0` |         2 |       5.9 |        39 |       1.2 |
-| `4`    | `cp-sat`  | `-` |         0 |       0.0 |        49 |       1.1 |
-| `4`    | `chuffed` | `-` |       213 |       1.0 |         8 |       0.0 |
-| `3`    | `gecode`  | `-` |         2 |       2.6 |         1 |       2.7 |
-| `3`    | `kernel`  | `0` |         1 |      16.1 |        18 |       0.9 |
-| `3`    | `cp-sat`  | `-` |         0 |       0.0 |        28 |       1.9 |
-| `3`    | `chuffed` | `-` |       117 |       0.4 |         4 |       0.0 |
-| `2`    | `gecode`  | `-` |         1 |       5.1 |         0 |      15.8 |
-| `2`    | `kernel`  | `0` |         1 |       6.5 |         6 |       3.4 |
-| `2`    | `cp-sat`  | `-` |         0 |       0.0 |        13 |       2.0 |
-| `2`    | `chuffed` | `-` |        55 |       3.6 |         1 |      39.1 |
-| `1`    | `gecode`  | `-` |         1 |       0.9 |         0 |       4.4 |
-| `1`    | `kernel`  | `0` |         0 |       7.6 |         1 |       8.3 |
-| `1`    | `cp-sat`  | `-` |         0 |       0.0 |         4 |       2.7 |
-| `1`    | `chuffed` | `-` |        16 |       4.4 |         0 |       0.0 |
+| tick   | name      | v   |   setup mean |   setup stdv |   solve mean |   solve stdv |   memory mean |   memory stdv |
+|:-------|:----------|:----|-------------:|-------------:|-------------:|-------------:|--------------:|--------------:|
+| `10`   | `gecode`  | `-` |            5 |            2 |            7 |           12 |            17 |             0 |
+| `10`   | `cp-sat`  | `-` |            0 |            0 |          292 |            1 |            17 |             0 |
+| `10`   | `kernel`  | `0` |           14 |            7 |          424 |            2 |            70 |             0 |
+| `10`   | `chuffed` | `-` |         1330 |            1 |           59 |            7 |           737 |             0 |
+| `9`    | `gecode`  | `-` |            4 |            2 |            6 |           10 |            17 |             1 |
+| `9`    | `cp-sat`  | `-` |            0 |            0 |          237 |            0 |            17 |             1 |
+| `9`    | `kernel`  | `0` |           12 |            6 |          318 |            2 |            63 |             0 |
+| `9`    | `chuffed` | `-` |         1066 |            1 |           46 |            2 |           608 |             0 |
+| `8`    | `gecode`  | `-` |            4 |            3 |            4 |            8 |            17 |             1 |
+| `8`    | `cp-sat`  | `-` |            0 |            0 |          190 |            1 |            17 |             1 |
+| `8`    | `kernel`  | `0` |            9 |            8 |          227 |            2 |            56 |             0 |
+| `8`    | `chuffed` | `-` |          845 |            1 |           36 |            3 |           484 |             0 |
+| `7`    | `gecode`  | `-` |            4 |            4 |            3 |            1 |            17 |             1 |
+| `7`    | `cp-sat`  | `-` |            0 |            0 |          145 |            1 |            17 |             1 |
+| `7`    | `kernel`  | `0` |            7 |            3 |          191 |            1 |            35 |             0 |
+| `7`    | `chuffed` | `-` |          632 |            1 |           27 |            9 |           361 |             0 |
+| `6`    | `gecode`  | `-` |            3 |            3 |            3 |            8 |            17 |             1 |
+| `6`    | `kernel`  | `0` |            5 |            5 |          126 |            5 |            30 |             0 |
+| `6`    | `cp-sat`  | `-` |            0 |            0 |          142 |           55 |            16 |             1 |
+| `6`    | `chuffed` | `-` |          468 |            2 |           19 |            3 |           280 |             0 |
+| `5`    | `gecode`  | `-` |            3 |            3 |            2 |            2 |            16 |             1 |
+| `5`    | `kernel`  | `0` |            4 |           10 |           70 |            3 |            18 |             0 |
+| `5`    | `cp-sat`  | `-` |            0 |            0 |           75 |            0 |            16 |             1 |
+| `5`    | `chuffed` | `-` |          325 |            2 |           13 |           16 |           198 |             0 |
+| `4`    | `gecode`  | `-` |            2 |            1 |            1 |            5 |            13 |             0 |
+| `4`    | `kernel`  | `0` |            2 |            2 |           37 |            2 |            15 |             2 |
+| `4`    | `cp-sat`  | `-` |            0 |            0 |           48 |            1 |            13 |             0 |
+| `4`    | `chuffed` | `-` |          210 |            2 |            8 |           11 |           135 |             0 |
+| `3`    | `gecode`  | `-` |            2 |           30 |            1 |           17 |            12 |             1 |
+| `3`    | `kernel`  | `0` |            1 |            4 |           16 |            2 |             9 |             1 |
+| `3`    | `cp-sat`  | `-` |            0 |            0 |           27 |            1 |            11 |             1 |
+| `3`    | `chuffed` | `-` |          115 |            1 |            3 |           16 |            79 |             0 |
+| `2`    | `gecode`  | `-` |            1 |            2 |            0 |            4 |            12 |             1 |
+| `2`    | `kernel`  | `0` |            1 |           13 |            6 |            8 |             5 |             1 |
+| `2`    | `cp-sat`  | `-` |            0 |            0 |           13 |            4 |            11 |             1 |
+| `2`    | `chuffed` | `-` |           52 |            3 |            2 |           34 |            40 |             0 |
+| `1`    | `gecode`  | `-` |            1 |            2 |            0 |            7 |            11 |             1 |
+| `1`    | `kernel`  | `0` |            0 |            7 |            1 |            2 |             2 |             3 |
+| `1`    | `cp-sat`  | `-` |            0 |            0 |            5 |           30 |            11 |             0 |
+| `1`    | `chuffed` | `-` |           15 |            9 |            0 |            0 |            17 |             0 |
 
 ### Cross-Module Kernel Benchmark
 
 The fastest module combination using:
 - `scalar` is `V1` `F4  Q3M C4F` with **35** mean.
-- `object` with non-secure hashing is `V0` `F3X Q1  C1X` with **54** mean.
-- `object` with secure hashing is `V0` `F3X Q1  C1R` with **79** mean.
+- `object` with non-secure hashing is `V0` `F3X Q1  C1X` with **52** mean.
+- `object` with secure hashing is `V0` `F3X Q1  C1R` with **73** mean.
 
 Reference from [kernel-bench.csv](kernel-bench.csv):
 
-| type     | name          | v   |   mean |   stdv |
-|:---------|:--------------|:----|-------:|-------:|
-| `scalar` | `F4  Q3M C4F` | `1` |     35 |    2.1 |
-| `scalar` | `F4  Q3M C3 ` | `1` |     36 |    2.5 |
-| `scalar` | `F5F Q3M C4F` | `1` |     37 |    1.7 |
-| `scalar` | `F4  Q3M C4M` | `1` |     37 |    2.7 |
-| `scalar` | `F3X Q1  C3 ` | `1` |     38 |    2.5 |
-| `scalar` | `F3X Q1  C4F` | `1` |     38 |    4.4 |
-| `scalar` | `F3X Q4F C3 ` | `1` |     38 |    1.7 |
-| `scalar` | `F3X Q4F C4F` | `1` |     39 |    2.5 |
-| `scalar` | `F3X Q1  C4M` | `1` |     39 |    2.7 |
-| `scalar` | `F4  Q3M C2X` | `1` |     39 |    2.2 |
-| `scalar` | `F3X Q4F C4M` | `1` |     39 |    1.7 |
-| `scalar` | `F3X Q4M C3 ` | `1` |     39 |    3.6 |
-| `scalar` | `F5F Q3M C3 ` | `1` |     39 |    3.6 |
-| `scalar` | `F5F Q3M C4M` | `1` |     39 |    2.0 |
-| `scalar` | `F3X Q4M C4F` | `1` |     40 |    1.8 |
-| `scalar` | `F3X Q4M C4M` | `1` |     40 |    1.5 |
-| `scalar` | `F5F Q3M C2X` | `1` |     41 |    3.1 |
-| `scalar` | `F2X Q1  C3 ` | `1` |     41 |    2.1 |
-| `scalar` | `F3X Q1  C2X` | `1` |     42 |    3.7 |
-| `scalar` | `F2X Q1  C4F` | `1` |     42 |    2.3 |
-| `scalar` | `F2X Q4F C4F` | `1` |     42 |    2.3 |
-| `scalar` | `F2X Q4F C3 ` | `1` |     42 |    2.3 |
-| `scalar` | `F2X Q1  C4M` | `1` |     42 |    2.5 |
-| `scalar` | `F3X Q4F C2X` | `1` |     42 |    2.3 |
-| `scalar` | `F2X Q4M C3 ` | `1` |     43 |    1.8 |
-| `scalar` | `F2X Q4F C4M` | `1` |     43 |    2.5 |
-| `scalar` | `F2X Q4M C4F` | `1` |     43 |    2.5 |
-| `scalar` | `F3X Q4M C2X` | `1` |     43 |    2.4 |
-| `scalar` | `F2X Q4M C4M` | `1` |     44 |    2.9 |
-| `scalar` | `F3X Q1  C5F` | `1` |     44 |    6.9 |
-| `scalar` | `F4  Q3M C5F` | `1` |     45 |    2.7 |
-| `scalar` | `F4  Q3M C1X` | `1` |     45 |    2.4 |
-| `scalar` | `F5F Q3M C5F` | `1` |     45 |    4.4 |
-| `scalar` | `F2X Q1  C2X` | `1` |     45 |    1.8 |
-| `scalar` | `F3X Q4F C5F` | `1` |     45 |    3.0 |
-| `scalar` | `F4  Q3M C2R` | `1` |     46 |    3.5 |
-| `scalar` | `F3X Q4M C5F` | `1` |     46 |    2.2 |
-| `scalar` | `F3X Q1  C1X` | `1` |     46 |    2.2 |
-| `scalar` | `F2X Q4F C2X` | `1` |     46 |    2.5 |
-| `scalar` | `F3X Q2X C4F` | `1` |     46 |    2.2 |
-| `scalar` | `F3X Q2X C3 ` | `1` |     46 |    2.8 |
-| `scalar` | `F5F Q3M C1X` | `1` |     47 |    1.9 |
-| `scalar` | `F2X Q4M C2X` | `1` |     47 |    1.9 |
-| `scalar` | `F3X Q2X C4M` | `1` |     47 |    2.4 |
-| `scalar` | `F3X Q4F C1X` | `1` |     47 |    1.7 |
-| `scalar` | `F5F Q3M C2R` | `1` |     48 |    2.8 |
-| `scalar` | `F3X Q4M C1X` | `1` |     48 |    1.5 |
-| `scalar` | `F2X Q1  C5F` | `1` |     49 |    2.7 |
-| `scalar` | `F3X Q1  C5M` | `1` |     49 |    3.8 |
-| `scalar` | `F2X Q4F C5F` | `1` |     49 |    3.2 |
-| `scalar` | `F2X Q4M C5F` | `1` |     49 |    2.4 |
-| `scalar` | `F2X Q1  C1X` | `1` |     50 |    1.9 |
-| `scalar` | `F2X Q2X C3 ` | `1` |     50 |    3.3 |
-| `scalar` | `F3X Q4F C5M` | `1` |     50 |    3.1 |
-| `scalar` | `F2X Q2X C4F` | `1` |     50 |    2.9 |
-| `scalar` | `F3X Q2X C2X` | `1` |     51 |    2.9 |
-| `scalar` | `F4  Q3M C5M` | `1` |     51 |    2.3 |
-| `scalar` | `F3X Q4M C5M` | `1` |     51 |    1.8 |
-| `scalar` | `F2X Q4F C1X` | `1` |     51 |    4.7 |
-| `scalar` | `F2X Q2X C4M` | `1` |     51 |    2.6 |
-| `scalar` | `F2X Q4M C1X` | `1` |     52 |    2.4 |
-| `scalar` | `F5F Q3M C5M` | `1` |     53 |    1.8 |
-| `scalar` | `F2X Q1  C5M` | `1` |     54 |    2.1 |
-| `object` | `F3X Q1  C1X` | `0` |     54 |    3.5 |
-| `scalar` | `F4  Q3M C1R` | `1` |     54 |    2.0 |
-| `scalar` | `F2X Q4F C5M` | `1` |     54 |    2.0 |
-| `scalar` | `F3X Q2X C5F` | `1` |     55 |    2.9 |
-| `scalar` | `F2X Q4M C5M` | `1` |     55 |    2.0 |
-| `scalar` | `F3X Q2R C3 ` | `1` |     55 |    2.3 |
-| `scalar` | `F2X Q2X C2X` | `1` |     55 |    2.3 |
-| `scalar` | `F3X Q2R C4F` | `1` |     56 |    2.1 |
-| `scalar` | `F3X Q2X C1X` | `1` |     56 |    1.8 |
-| `scalar` | `F5F Q3M C1R` | `1` |     56 |    2.9 |
-| `scalar` | `F3X Q2R C4M` | `1` |     57 |    1.9 |
-| `scalar` | `F3X Q1  C2R` | `1` |     57 |    1.7 |
-| `scalar` | `F3X Q4F C2R` | `1` |     58 |    1.5 |
-| `scalar` | `F2X Q2X C5F` | `1` |     58 |    2.5 |
-| `scalar` | `F2X Q2R C3 ` | `1` |     59 |    2.2 |
-| `object` | `F2X Q1  C1X` | `0` |     59 |    1.7 |
-| `scalar` | `F2X Q2R C4F` | `1` |     59 |    2.2 |
-| `scalar` | `F3X Q4M C2R` | `1` |     59 |    1.7 |
-| `scalar` | `F2X Q2X C1X` | `1` |     60 |    2.5 |
-| `scalar` | `F3X Q2X C5M` | `1` |     60 |    2.5 |
-| `scalar` | `F2X Q2R C4M` | `1` |     61 |    2.6 |
-| `scalar` | `F3X Q2R C2X` | `1` |     61 |    4.9 |
-| `scalar` | `F2X Q1  C2R` | `1` |     61 |    2.1 |
-| `scalar` | `F2X Q4F C2R` | `1` |     62 |    2.0 |
-| `scalar` | `F2X Q4M C2R` | `1` |     63 |    2.1 |
-| `scalar` | `F3X Q2R C5F` | `1` |     63 |    2.2 |
-| `scalar` | `F2X Q2R C2X` | `1` |     64 |    2.5 |
-| `scalar` | `F3X Q1  C1R` | `1` |     65 |    1.9 |
-| `scalar` | `F2X Q2X C5M` | `1` |     66 |    3.8 |
-| `scalar` | `F3X Q4F C1R` | `1` |     66 |    1.6 |
-| `scalar` | `F3X Q2R C1X` | `1` |     67 |    2.7 |
-| `scalar` | `F3X Q2X C2R` | `1` |     67 |    2.0 |
-| `scalar` | `F2X Q2R C5F` | `1` |     67 |    3.1 |
-| `scalar` | `F3X Q4M C1R` | `1` |     67 |    1.4 |
-| `scalar` | `F3X Q2R C5M` | `1` |     68 |    1.9 |
-| `scalar` | `F3R Q1  C4F` | `1` |     68 |    1.7 |
-| `scalar` | `F2X Q1  C1R` | `1` |     69 |    1.3 |
-| `scalar` | `F2X Q2R C1X` | `1` |     69 |    1.8 |
-| `scalar` | `F3R Q1  C3 ` | `1` |     69 |    2.5 |
-| `scalar` | `F3R Q1  C4M` | `1` |     69 |    2.1 |
-| `scalar` | `F3R Q4F C4F` | `1` |     69 |    2.0 |
-| `scalar` | `F3R Q4F C4M` | `1` |     70 |    1.8 |
-| `scalar` | `F3R Q4F C3 ` | `1` |     70 |    2.1 |
-| `scalar` | `F2X Q4F C1R` | `1` |     71 |    1.9 |
-| `scalar` | `F3R Q4M C3 ` | `1` |     71 |    1.1 |
-| `scalar` | `F2X Q2X C2R` | `1` |     71 |    2.3 |
-| `scalar` | `F2X Q4M C1R` | `1` |     71 |    2.2 |
-| `scalar` | `F3R Q4M C4F` | `1` |     72 |    1.6 |
-| `scalar` | `F3R Q1  C5F` | `1` |     72 |    2.0 |
-| `scalar` | `F3R Q4M C4M` | `1` |     73 |    2.2 |
-| `scalar` | `F3R Q4F C5F` | `1` |     73 |    2.3 |
-| `scalar` | `F3R Q1  C2X` | `1` |     73 |    1.9 |
-| `scalar` | `F2X Q2R C5M` | `1` |     73 |    1.8 |
-| `scalar` | `F3R Q4M C5F` | `1` |     74 |    1.6 |
-| `scalar` | `F3R Q4F C2X` | `1` |     74 |    1.7 |
-| `scalar` | `F3X Q2X C1R` | `1` |     76 |    2.1 |
-| `scalar` | `F3R Q4M C2X` | `1` |     77 |    1.7 |
-| `scalar` | `F3X Q2R C2R` | `1` |     77 |    3.4 |
-| `scalar` | `F3R Q1  C1X` | `1` |     77 |    1.9 |
-| `scalar` | `F3R Q3M C3 ` | `1` |     77 |    1.7 |
-| `scalar` | `F3R Q4F C1X` | `1` |     78 |    1.8 |
-| `scalar` | `F3R Q1  C5M` | `1` |     78 |    1.2 |
-| `object` | `F3X Q1  C1R` | `0` |     79 |    8.7 |
-| `scalar` | `F3R Q3M C4F` | `1` |     79 |    2.1 |
-| `scalar` | `F3R Q2X C4F` | `1` |     79 |    2.7 |
-| `scalar` | `F3R Q2X C3 ` | `1` |     79 |    1.8 |
-| `scalar` | `F3R Q4F C5M` | `1` |     79 |    1.7 |
-| `scalar` | `F3R Q2X C4M` | `1` |     79 |    3.0 |
-| `scalar` | `F2X Q2X C1R` | `1` |     79 |    2.0 |
-| `scalar` | `F2X Q2R C2R` | `1` |     80 |    2.2 |
-| `scalar` | `F3R Q4M C1X` | `1` |     80 |    1.9 |
-| `scalar` | `F3R Q4M C5M` | `1` |     81 |    2.3 |
-| `scalar` | `F3R Q3M C4M` | `1` |     81 |    1.7 |
-| `object` | `F2X Q1  C1R` | `0` |     82 |    2.6 |
-| `scalar` | `F3R Q2X C5F` | `1` |     82 |    1.9 |
-| `scalar` | `F2R Q1  C3 ` | `1` |     83 |    1.7 |
-| `scalar` | `F2R Q4F C3 ` | `1` |     83 |    1.4 |
-| `scalar` | `F2R Q1  C4M` | `1` |     84 |    1.5 |
-| `scalar` | `F2R Q4F C4F` | `1` |     84 |    1.4 |
-| `scalar` | `F3R Q3M C2X` | `1` |     84 |    1.4 |
-| `scalar` | `F2R Q1  C4F` | `1` |     84 |    1.9 |
-| `scalar` | `F3R Q3M C5F` | `1` |     84 |    2.1 |
-| `scalar` | `F2R Q4F C4M` | `1` |     85 |    1.4 |
-| `scalar` | `F3R Q2X C2X` | `1` |     85 |    2.1 |
-| `scalar` | `F3X Q2R C1R` | `1` |     85 |    1.9 |
-| `scalar` | `F2R Q4M C4F` | `1` |     86 |    1.4 |
-| `object` | `F3R Q1  C1X` | `0` |     86 |    2.4 |
-| `scalar` | `F2R Q4M C3 ` | `1` |     86 |    1.6 |
-| `scalar` | `F5M Q3M C3 ` | `1` |     87 |    1.2 |
-| `scalar` | `F2R Q1  C5F` | `1` |     87 |    1.6 |
-| `scalar` | `F2R Q4M C4M` | `1` |     87 |    1.3 |
-| `scalar` | `F3R Q2X C1X` | `1` |     87 |    1.8 |
-| `scalar` | `F2R Q4F C5F` | `1` |     87 |    1.5 |
-| `scalar` | `F3R Q3M C1X` | `1` |     88 |    2.3 |
-| `scalar` | `F2X Q2R C1R` | `1` |     88 |    1.5 |
-| `scalar` | `F2R Q1  C2X` | `1` |     88 |    1.7 |
-| `scalar` | `F5M Q3M C4F` | `1` |     88 |    1.1 |
-| `scalar` | `F5M Q3M C4M` | `1` |     88 |    1.2 |
-| `scalar` | `F2R Q4M C5F` | `1` |     88 |    1.8 |
-| `scalar` | `F3R Q2R C4F` | `1` |     88 |    1.6 |
-| `scalar` | `F3R Q2R C3 ` | `1` |     89 |    2.1 |
-| `scalar` | `F2R Q4F C2X` | `1` |     89 |    2.0 |
-| `scalar` | `F3R Q2R C4M` | `1` |     89 |    2.0 |
-| `scalar` | `F3R Q2X C5M` | `1` |     90 |    1.5 |
-| `scalar` | `F2R Q4M C2X` | `1` |     91 |    1.4 |
-| `scalar` | `F2R Q1  C1X` | `1` |     91 |    1.6 |
-| `scalar` | `F5M Q3M C2X` | `1` |     92 |    1.0 |
-| `scalar` | `F3R Q3M C5M` | `1` |     92 |    1.5 |
-| `scalar` | `F2R Q4F C1X` | `1` |     92 |    1.9 |
-| `scalar` | `F3R Q1  C2R` | `1` |     92 |    1.5 |
-| `scalar` | `F3R Q2R C5F` | `1` |     92 |    1.7 |
-| `scalar` | `F2R Q3M C4F` | `1` |     93 |    1.5 |
-| `scalar` | `F2R Q2X C3 ` | `1` |     93 |    2.2 |
-| `scalar` | `F2R Q2X C4F` | `1` |     93 |    1.6 |
-| `scalar` | `F2R Q2X C4M` | `1` |     93 |    1.1 |
-| `scalar` | `F3R Q4F C2R` | `1` |     93 |    2.2 |
-| `scalar` | `F2R Q1  C5M` | `1` |     94 |    1.7 |
-| `scalar` | `F2R Q4M C1X` | `1` |     94 |    1.2 |
-| `scalar` | `F5M Q3M C5F` | `1` |     94 |    1.9 |
-| `scalar` | `F2R Q3M C3 ` | `1` |     94 |    2.2 |
-| `scalar` | `F3R Q2R C2X` | `1` |     95 |    2.1 |
-| `scalar` | `F2R Q4F C5M` | `1` |     95 |    1.4 |
-| `scalar` | `F3R Q4M C2R` | `1` |     95 |    1.9 |
-| `scalar` | `F2R Q3M C4M` | `1` |     95 |    1.1 |
-| `scalar` | `F2R Q4M C5M` | `1` |     96 |    1.6 |
-| `scalar` | `F5M Q3M C2R` | `1` |     96 |    1.5 |
-| `scalar` | `F2R Q2X C5F` | `1` |     97 |    1.6 |
-| `scalar` | `F5M Q3M C1X` | `1` |     97 |    1.9 |
-| `scalar` | `F3R Q2R C1X` | `1` |     97 |    1.6 |
-| `scalar` | `F2R Q3M C5F` | `1` |     99 |    1.8 |
-| `scalar` | `F3R Q1  C1R` | `1` |     99 |    1.9 |
-| `scalar` | `F2R Q2X C2X` | `1` |     99 |    2.3 |
-| `scalar` | `F2R Q3M C2X` | `1` |     99 |    1.3 |
-| `scalar` | `F3R Q2R C5M` | `1` |    100 |    1.6 |
-| `scalar` | `F3R Q4F C1R` | `1` |    101 |    1.3 |
-| `scalar` | `F3R Q3M C2R` | `1` |    101 |    1.4 |
-| `scalar` | `F2R Q2X C1X` | `1` |    101 |    1.9 |
-| `scalar` | `F5M Q3M C5M` | `1` |    101 |    3.1 |
-| `object` | `F2R Q1  C1X` | `0` |    102 |    1.7 |
-| `scalar` | `F3R Q4M C1R` | `1` |    102 |    1.4 |
-| `scalar` | `F2R Q2R C4F` | `1` |    102 |    1.8 |
-| `scalar` | `F2R Q2R C4M` | `1` |    103 |    1.3 |
-| `scalar` | `F3R Q2X C2R` | `1` |    103 |    1.8 |
-| `scalar` | `F2R Q2R C3 ` | `1` |    103 |    2.3 |
-| `scalar` | `F2R Q3M C1X` | `1` |    104 |    1.3 |
-| `scalar` | `F2R Q1  C2R` | `1` |    106 |    0.7 |
-| `scalar` | `F2R Q2X C5M` | `1` |    106 |    1.9 |
-| `scalar` | `F2R Q2R C5F` | `1` |    107 |    1.1 |
-| `scalar` | `F5M Q3M C1R` | `1` |    107 |    2.4 |
-| `scalar` | `F2R Q3M C5M` | `1` |    107 |    1.8 |
-| `scalar` | `F2R Q4F C2R` | `1` |    107 |    1.6 |
-| `scalar` | `F3R Q3M C1R` | `1` |    108 |    1.2 |
-| `scalar` | `F2R Q4M C2R` | `1` |    109 |    1.4 |
-| `scalar` | `F2R Q2R C2X` | `1` |    109 |    1.7 |
-| `scalar` | `F3R Q2X C1R` | `1` |    109 |    1.7 |
-| `scalar` | `F3X Q3M C5F` | `1` |    111 |    1.1 |
-| `scalar` | `F3R Q2R C2R` | `1` |    112 |    1.7 |
-| `object` | `F3R Q1  C1R` | `0` |    113 |    6.8 |
-| `scalar` | `F2R Q2R C1X` | `1` |    113 |    2.7 |
-| `scalar` | `F3X Q3M C3 ` | `1` |    113 |    1.2 |
-| `scalar` | `F2R Q1  C1R` | `1` |    113 |    1.3 |
-| `scalar` | `F3X Q3M C4F` | `1` |    115 |    1.4 |
-| `scalar` | `F2R Q2R C5M` | `1` |    115 |    1.2 |
-| `scalar` | `F2R Q3M C2R` | `1` |    116 |    1.8 |
-| `scalar` | `F2R Q4F C1R` | `1` |    116 |    1.4 |
-| `scalar` | `F3X Q3M C4M` | `1` |    116 |    1.1 |
-| `scalar` | `F2R Q4M C1R` | `1` |    117 |    1.3 |
-| `scalar` | `F2R Q2X C2R` | `1` |    118 |    1.4 |
-| `scalar` | `F2X Q3M C5F` | `1` |    119 |    1.7 |
-| `scalar` | `F3R Q2R C1R` | `1` |    119 |    1.5 |
-| `scalar` | `F2X Q3M C3 ` | `1` |    122 |    1.1 |
-| `scalar` | `F3X Q3M C5M` | `1` |    122 |    1.5 |
-| `scalar` | `F2X Q3M C4M` | `1` |    125 |    1.8 |
-| `scalar` | `F2R Q3M C1R` | `1` |    125 |    1.0 |
-| `scalar` | `F3X Q3M C2X` | `1` |    125 |    1.0 |
-| `scalar` | `F2R Q2X C1R` | `1` |    125 |    1.9 |
-| `scalar` | `F2R Q2R C2R` | `1` |    127 |    1.7 |
-| `scalar` | `F2X Q3M C4F` | `1` |    127 |    1.8 |
-| `scalar` | `F2X Q3M C5M` | `1` |    132 |    1.6 |
-| `scalar` | `F3X Q3M C1X` | `1` |    133 |    0.7 |
-| `object` | `F2R Q1  C1R` | `0` |    135 |    2.0 |
-| `scalar` | `F2R Q2R C1R` | `1` |    135 |    1.7 |
-| `scalar` | `F2X Q3M C2X` | `1` |    135 |    4.3 |
-| `scalar` | `F2X Q3M C1X` | `1` |    142 |    1.6 |
-| `scalar` | `F3X Q3M C2R` | `1` |    163 |    1.1 |
-| `scalar` | `F3X Q3M C1R` | `1` |    175 |    0.9 |
-| `scalar` | `F2X Q3M C2R` | `1` |    176 |    1.2 |
-| `scalar` | `F2X Q3M C1R` | `1` |    184 |    0.7 |
-| `scalar` | `F5F Q1  C5F` | `1` |    211 |    1.4 |
-| `scalar` | `F5F Q1  C3 ` | `1` |    217 |    0.9 |
-| `scalar` | `F1X Q3M C4F` | `1` |    219 |    0.9 |
-| `scalar` | `F1X Q3M C4M` | `1` |    220 |    1.3 |
-| `scalar` | `F1X Q3M C3 ` | `1` |    221 |    1.6 |
-| `scalar` | `F5F Q1  C4F` | `1` |    224 |    1.5 |
-| `scalar` | `F1X Q3M C2X` | `1` |    225 |    2.2 |
-| `scalar` | `F1X Q3M C5F` | `1` |    226 |    1.0 |
-| `scalar` | `F1X Q3M C2R` | `1` |    231 |    0.6 |
-| `scalar` | `F5F Q4F C5F` | `1` |    231 |    1.9 |
-| `scalar` | `F1X Q3M C5M` | `1` |    232 |    0.8 |
-| `scalar` | `F1X Q3M C1X` | `1` |    232 |    0.8 |
-| `scalar` | `F5F Q4F C3 ` | `1` |    233 |    1.6 |
-| `scalar` | `F5F Q4M C5F` | `1` |    233 |    0.7 |
-| `scalar` | `F5F Q4F C4F` | `1` |    239 |    1.3 |
-| `scalar` | `F1X Q3M C1R` | `1` |    245 |    1.3 |
-| `scalar` | `F5F Q1  C5M` | `1` |    245 |    1.1 |
-| `scalar` | `F5F Q1  C4M` | `1` |    248 |    1.1 |
-| `scalar` | `F4  Q1  C5F` | `1` |    251 |    0.4 |
-| `scalar` | `F5F Q4M C4F` | `1` |    252 |    1.4 |
-| `scalar` | `F5F Q4M C3 ` | `1` |    254 |    0.9 |
-| `scalar` | `F5F Q4F C4M` | `1` |    255 |    0.8 |
-| `scalar` | `F4  Q1  C3 ` | `1` |    259 |    2.2 |
-| `scalar` | `F4  Q1  C4F` | `1` |    262 |    0.8 |
-| `scalar` | `F5F Q4F C5M` | `1` |    263 |    0.7 |
-| `scalar` | `F4  Q4F C5F` | `1` |    263 |    1.9 |
-| `scalar` | `F4  Q4F C3 ` | `1` |    265 |    0.6 |
-| `scalar` | `F4  Q4F C4F` | `1` |    266 |    1.0 |
-| `scalar` | `F5F Q4M C4M` | `1` |    266 |    1.1 |
-| `scalar` | `F4  Q1  C4M` | `1` |    267 |    0.5 |
-| `scalar` | `F5F Q1  C2X` | `1` |    269 |    0.8 |
-| `scalar` | `F4  Q4M C5F` | `1` |    270 |    1.6 |
-| `scalar` | `F4  Q4M C3 ` | `1` |    272 |    0.8 |
-| `scalar` | `F5F Q4M C5M` | `1` |    272 |    1.1 |
-| `scalar` | `F4  Q1  C5M` | `1` |    275 |    1.0 |
-| `scalar` | `F4  Q4F C4M` | `1` |    275 |    0.8 |
-| `scalar` | `F4  Q4M C4F` | `1` |    278 |    0.4 |
-| `scalar` | `F4  Q4F C5M` | `1` |    286 |    0.7 |
-| `scalar` | `F5F Q4F C2X` | `1` |    287 |    0.9 |
-| `scalar` | `F4  Q4M C4M` | `1` |    289 |    1.4 |
-| `scalar` | `F4  Q1  C2X` | `1` |    292 |    0.6 |
-| `scalar` | `F4  Q4M C5M` | `1` |    294 |    0.9 |
-| `scalar` | `F5F Q4M C2X` | `1` |    303 |    1.3 |
-| `scalar` | `F5F Q1  C1X` | `1` |    303 |    1.3 |
-| `scalar` | `F4  Q4F C2X` | `1` |    306 |    1.2 |
-| `scalar` | `F5M Q1  C5F` | `1` |    307 |    0.7 |
-| `scalar` | `F4  Q2X C5F` | `1` |    309 |    1.7 |
-| `scalar` | `F4  Q1  C1X` | `1` |    310 |    0.5 |
-| `scalar` | `F5F Q2X C5F` | `1` |    310 |    1.0 |
-| `scalar` | `F4  Q2X C3 ` | `1` |    311 |    1.5 |
-| `scalar` | `F5F Q4F C1X` | `1` |    315 |    0.5 |
-| `scalar` | `F4  Q4M C2X` | `1` |    316 |    1.0 |
-| `scalar` | `F4  Q4F C1X` | `1` |    316 |    0.8 |
-| `scalar` | `F4  Q2X C4M` | `1` |    320 |    0.5 |
-| `scalar` | `F4  Q2X C4F` | `1` |    321 |    2.7 |
-| `scalar` | `F5M Q4F C5F` | `1` |    323 |    0.7 |
-| `scalar` | `F5F Q2X C3 ` | `1` |    324 |    2.9 |
-| `scalar` | `F4  Q4M C1X` | `1` |    330 |    0.7 |
-| `scalar` | `F5M Q1  C4F` | `1` |    330 |    0.6 |
-| `scalar` | `F5M Q1  C3 ` | `1` |    331 |    1.2 |
-| `scalar` | `F5F Q4M C1X` | `1` |    333 |    1.2 |
-| `scalar` | `F5M Q4M C5F` | `1` |    333 |    1.2 |
-| `object` | `F4  Q1  C1X` | `0` |    334 |    1.3 |
-| `scalar` | `F4  Q2X C5M` | `1` |    334 |    1.0 |
-| `scalar` | `F5F Q2X C4M` | `1` |    337 |    1.2 |
-| `scalar` | `F5F Q2X C4F` | `1` |    337 |    2.2 |
-| `scalar` | `F5M Q1  C4M` | `1` |    338 |    0.7 |
-| `scalar` | `F5M Q4F C3 ` | `1` |    339 |    0.5 |
-| `scalar` | `F5M Q4F C4F` | `1` |    341 |    0.7 |
-| `scalar` | `F5M Q1  C5M` | `1` |    342 |    0.5 |
-| `scalar` | `F5F Q2X C5M` | `1` |    347 |    1.6 |
-| `scalar` | `F5M Q4M C3 ` | `1` |    350 |    0.6 |
-| `scalar` | `F5M Q4F C5M` | `1` |    355 |    0.9 |
-| `scalar` | `F4  Q2X C2X` | `1` |    357 |    0.7 |
-| `scalar` | `F5M Q4M C4F` | `1` |    357 |    0.3 |
-| `scalar` | `F5M Q4F C4M` | `1` |    358 |    0.9 |
-| `scalar` | `F5M Q4M C5M` | `1` |    366 |    0.4 |
-| `scalar` | `F5M Q4M C4M` | `1` |    368 |    1.1 |
-| `scalar` | `F4  Q2X C1X` | `1` |    372 |    1.2 |
-| `scalar` | `F5M Q1  C2X` | `1` |    378 |    0.9 |
-| `scalar` | `F5M Q4F C2X` | `1` |    386 |    1.1 |
-| `scalar` | `F5F Q2X C2X` | `1` |    393 |    2.8 |
-| `scalar` | `F4  Q2R C5F` | `1` |    401 |    0.8 |
-| `scalar` | `F5M Q4M C2X` | `1` |    405 |    0.8 |
-| `scalar` | `F4  Q2R C4F` | `1` |    406 |    0.7 |
-| `scalar` | `F4  Q2R C3 ` | `1` |    410 |    1.1 |
-| `scalar` | `F4  Q2R C4M` | `1` |    414 |    0.5 |
-| `scalar` | `F5M Q2X C5F` | `1` |    414 |    0.6 |
-| `scalar` | `F4  Q2R C5M` | `1` |    419 |    0.2 |
-| `scalar` | `F5M Q1  C1X` | `1` |    421 |    1.2 |
-| `scalar` | `F5M Q4F C1X` | `1` |    433 |    1.0 |
-| `scalar` | `F5M Q2X C3 ` | `1` |    434 |    1.7 |
-| `scalar` | `F5F Q2X C1X` | `1` |    437 |    1.6 |
-| `scalar` | `F5M Q2X C4F` | `1` |    439 |    1.0 |
-| `scalar` | `F5M Q2X C5M` | `1` |    440 |    1.1 |
-| `scalar` | `F5M Q4M C1X` | `1` |    447 |    0.6 |
-| `scalar` | `F4  Q1  C2R` | `1` |    454 |    0.8 |
-| `scalar` | `F5M Q2X C4M` | `1` |    455 |    2.8 |
-| `scalar` | `F4  Q4F C2R` | `1` |    457 |    0.6 |
-| `scalar` | `F4  Q2R C2X` | `1` |    461 |    1.8 |
-| `scalar` | `F5F Q1  C2R` | `1` |    463 |    0.9 |
-| `scalar` | `F5F Q2R C5F` | `1` |    465 |    1.1 |
-| `scalar` | `F4  Q4M C2R` | `1` |    469 |    0.9 |
-| `scalar` | `F4  Q2R C1X` | `1` |    471 |    0.8 |
-| `scalar` | `F5F Q4F C2R` | `1` |    478 |    1.3 |
-| `scalar` | `F4  Q1  C1R` | `1` |    482 |    0.8 |
-| `scalar` | `F5F Q2R C3 ` | `1` |    483 |    0.4 |
-| `scalar` | `F5F Q2R C4F` | `1` |    483 |    0.9 |
-| `scalar` | `F5F Q4M C2R` | `1` |    494 |    1.1 |
-| `scalar` | `F4  Q4F C1R` | `1` |    494 |    0.4 |
-| `scalar` | `F5F Q2R C4M` | `1` |    496 |    1.4 |
-| `scalar` | `F5F Q2R C5M` | `1` |    500 |    0.9 |
-| `scalar` | `F4  Q4M C1R` | `1` |    503 |    0.7 |
-| `scalar` | `F5M Q2X C2X` | `1` |    509 |    1.7 |
-| `scalar` | `F4  Q2X C2R` | `1` |    510 |    0.6 |
-| `scalar` | `F5F Q1  C1R` | `1` |    539 |    1.6 |
-| `object` | `F4  Q1  C1R` | `0` |    541 |    1.3 |
-| `scalar` | `F4  Q2X C1R` | `1` |    547 |    1.1 |
-| `scalar` | `F5M Q2X C1X` | `1` |    550 |    1.5 |
-| `scalar` | `F5F Q4F C1R` | `1` |    554 |    0.8 |
-| `scalar` | `F5F Q4M C1R` | `1` |    566 |    1.0 |
-| `scalar` | `F5M Q1  C2R` | `1` |    568 |    0.6 |
-| `scalar` | `F5M Q2R C5F` | `1` |    573 |    0.6 |
-| `scalar` | `F5F Q2R C2X` | `1` |    573 |    1.1 |
-| `scalar` | `F5M Q4F C2R` | `1` |    579 |    0.9 |
-| `scalar` | `F5M Q4M C2R` | `1` |    593 |    0.6 |
-| `scalar` | `F4  Q2R C2R` | `1` |    595 |    0.5 |
-| `scalar` | `F5M Q2R C3 ` | `1` |    598 |    0.7 |
-| `scalar` | `F5M Q2R C4F` | `1` |    601 |    0.8 |
-| `scalar` | `F5M Q2R C5M` | `1` |    602 |    0.1 |
-| `scalar` | `F5F Q2R C1X` | `1` |    604 |    0.5 |
-| `scalar` | `F5M Q2R C4M` | `1` |    609 |    0.6 |
-| `scalar` | `F5F Q2X C2R` | `1` |    613 |    1.0 |
-| `scalar` | `F5M Q1  C1R` | `1` |    639 |    0.3 |
-| `scalar` | `F4  Q2R C1R` | `1` |    641 |    0.6 |
-| `scalar` | `F5M Q4F C1R` | `1` |    658 |    0.8 |
-| `scalar` | `F5M Q4M C1R` | `1` |    670 |    1.0 |
-| `scalar` | `F5M Q2R C2X` | `1` |    689 |    1.0 |
-| `scalar` | `F5F Q2X C1R` | `1` |    690 |    0.6 |
-| `scalar` | `F5M Q2X C2R` | `1` |    703 |    0.6 |
-| `scalar` | `F5M Q2R C1X` | `1` |    728 |    2.0 |
-| `scalar` | `F5F Q2R C2R` | `1` |    776 |    1.0 |
-| `scalar` | `F5M Q2X C1R` | `1` |    802 |    0.9 |
-| `scalar` | `F1R Q3M C3 ` | `1` |    833 |    0.5 |
-| `scalar` | `F1R Q3M C4M` | `1` |    834 |    0.6 |
-| `scalar` | `F1R Q3M C5F` | `1` |    836 |    0.4 |
-| `scalar` | `F1R Q3M C4F` | `1` |    838 |    1.3 |
-| `scalar` | `F1R Q3M C2X` | `1` |    838 |    0.9 |
-| `scalar` | `F1R Q3M C5M` | `1` |    845 |    0.2 |
-| `scalar` | `F1R Q3M C2R` | `1` |    851 |    0.9 |
-| `scalar` | `F5F Q2R C1R` | `1` |    857 |    0.8 |
-| `scalar` | `F1R Q3M C1X` | `1` |    858 |    0.4 |
-| `scalar` | `F1R Q3M C1R` | `1` |    868 |    0.9 |
-| `scalar` | `F5M Q2R C2R` | `1` |    874 |    0.5 |
-| `scalar` | `F5M Q2R C1R` | `1` |    970 |    0.6 |
-| `scalar` | `F1X Q1  C3 ` | `1` |   1416 |    0.3 |
-| `scalar` | `F1X Q1  C5F` | `1` |   1421 |    0.4 |
-| `scalar` | `F1X Q1  C4F` | `1` |   1432 |    0.3 |
-| `scalar` | `F1X Q4F C5F` | `1` |   1442 |    0.2 |
-| `scalar` | `F1X Q4M C5F` | `1` |   1444 |    0.1 |
-| `scalar` | `F1X Q4F C3 ` | `1` |   1449 |    0.3 |
-| `scalar` | `F1X Q1  C4M` | `1` |   1452 |    0.6 |
-| `scalar` | `F1X Q4F C4F` | `1` |   1453 |    0.8 |
-| `scalar` | `F1X Q4M C4F` | `1` |   1456 |    0.7 |
-| `scalar` | `F1X Q1  C5M` | `1` |   1457 |    0.5 |
-| `scalar` | `F1X Q4M C3 ` | `1` |   1470 |    0.6 |
-| `scalar` | `F1X Q4F C4M` | `1` |   1476 |    0.2 |
-| `scalar` | `F1X Q4M C4M` | `1` |   1480 |    0.2 |
-| `scalar` | `F1X Q4M C5M` | `1` |   1482 |    0.4 |
-| `scalar` | `F1X Q4F C5M` | `1` |   1485 |    1.2 |
-| `scalar` | `F1X Q4F C2X` | `1` |   1508 |    0.8 |
-| `scalar` | `F1X Q1  C2X` | `1` |   1513 |    0.9 |
-| `scalar` | `F1X Q4M C2X` | `1` |   1531 |    0.5 |
-| `scalar` | `F1X Q1  C1X` | `1` |   1546 |    0.4 |
-| `scalar` | `F1X Q2X C5F` | `1` |   1556 |    0.5 |
-| `scalar` | `F1X Q4F C1X` | `1` |   1564 |    0.6 |
-| `scalar` | `F1X Q4M C1X` | `1` |   1581 |    0.4 |
-| `scalar` | `F1X Q2X C4F` | `1` |   1589 |    0.5 |
-| `scalar` | `F1X Q2X C3 ` | `1` |   1592 |    1.2 |
-| `scalar` | `F1X Q2X C4M` | `1` |   1594 |    0.3 |
-| `scalar` | `F1X Q2X C5M` | `1` |   1611 |    0.7 |
-| `scalar` | `F1X Q2X C2X` | `1` |   1653 |    0.8 |
-| `scalar` | `F1X Q1  C2R` | `1` |   1699 |    0.4 |
-| `scalar` | `F1X Q2X C1X` | `1` |   1708 |    0.5 |
-| `scalar` | `F1X Q2R C5F` | `1` |   1714 |    0.2 |
-| `scalar` | `F1X Q4F C2R` | `1` |   1727 |    0.6 |
-| `scalar` | `F1X Q4M C2R` | `1` |   1731 |    0.3 |
-| `scalar` | `F1X Q2R C3 ` | `1` |   1739 |    0.3 |
-| `scalar` | `F1X Q2R C4F` | `1` |   1747 |    0.7 |
-| `scalar` | `F1X Q2R C5M` | `1` |   1757 |    0.5 |
-| `scalar` | `F1X Q2R C4M` | `1` |   1758 |    0.4 |
-| `scalar` | `F1X Q1  C1R` | `1` |   1782 |    0.3 |
-| `scalar` | `F1X Q4F C1R` | `1` |   1786 |    0.3 |
-| `scalar` | `F1X Q4M C1R` | `1` |   1808 |    0.5 |
-| `scalar` | `F1X Q2R C2X` | `1` |   1844 |    0.3 |
-| `scalar` | `F1X Q2R C1X` | `1` |   1889 |    0.4 |
-| `scalar` | `F1X Q2X C2R` | `1` |   1956 |    0.5 |
-| `scalar` | `F1X Q2X C1R` | `1` |   1972 |    0.3 |
-| `scalar` | `F1X Q2R C2R` | `1` |   2042 |    0.5 |
-| `object` | `F1X Q1  C1X` | `0` |   2094 |    3.5 |
-| `scalar` | `F1X Q2R C1R` | `1` |   2156 |    0.4 |
-| `object` | `F1X Q1  C1R` | `0` |   2497 |    2.8 |
-| `scalar` | `F1R Q4F C5F` | `1` |   5455 |    0.1 |
-| `scalar` | `F1R Q4M C5F` | `1` |   5486 |    0.5 |
-| `scalar` | `F1R Q4F C3 ` | `1` |   5492 |    0.1 |
-| `scalar` | `F1R Q4F C4M` | `1` |   5505 |    0.4 |
-| `scalar` | `F1R Q1  C5M` | `1` |   5507 |    0.3 |
-| `scalar` | `F1R Q4F C5M` | `1` |   5520 |    0.2 |
-| `scalar` | `F1R Q4M C3 ` | `1` |   5529 |    0.4 |
-| `scalar` | `F1R Q4F C4F` | `1` |   5536 |    0.8 |
-| `scalar` | `F1R Q4M C4M` | `1` |   5536 |    0.3 |
-| `scalar` | `F1R Q4M C4F` | `1` |   5538 |    0.3 |
-| `scalar` | `F1R Q4M C5M` | `1` |   5548 |    0.1 |
-| `scalar` | `F1R Q1  C5F` | `1` |   5614 |    1.9 |
-| `scalar` | `F1R Q1  C3 ` | `1` |   5631 |    0.6 |
-| `scalar` | `F1R Q4F C2X` | `1` |   5641 |    0.1 |
-| `scalar` | `F1R Q1  C4F` | `1` |   5668 |    1.5 |
-| `scalar` | `F1R Q2X C5F` | `1` |   5678 |    0.7 |
-| `scalar` | `F1R Q4M C2X` | `1` |   5683 |    0.2 |
-| `scalar` | `F1R Q1  C2X` | `1` |   5688 |    0.7 |
-| `scalar` | `F1R Q1  C4M` | `1` |   5701 |    0.5 |
-| `scalar` | `F1R Q4F C1X` | `1` |   5716 |    0.4 |
-| `scalar` | `F1R Q4M C1X` | `1` |   5717 |    0.5 |
-| `scalar` | `F1R Q2X C5M` | `1` |   5728 |    0.3 |
-| `scalar` | `F1R Q2X C3 ` | `1` |   5758 |    0.2 |
-| `scalar` | `F1R Q2X C4F` | `1` |   5758 |    0.2 |
-| `scalar` | `F1R Q2X C4M` | `1` |   5788 |    0.3 |
-| `scalar` | `F1R Q1  C1X` | `1` |   5867 |    1.5 |
-| `scalar` | `F1R Q2R C5F` | `1` |   5870 |    0.3 |
-| `scalar` | `F1R Q2X C2X` | `1` |   5906 |    0.7 |
-| `scalar` | `F1R Q4F C2R` | `1` |   5940 |    0.4 |
-| `scalar` | `F1R Q4M C2R` | `1` |   5941 |    0.3 |
-| `scalar` | `F1R Q2X C1X` | `1` |   5952 |    0.3 |
-| `scalar` | `F1R Q2R C3 ` | `1` |   5967 |    0.5 |
-| `scalar` | `F1R Q2R C4M` | `1` |   5992 |    0.7 |
-| `scalar` | `F1R Q4F C1R` | `1` |   6023 |    0.3 |
-| `scalar` | `F1R Q2R C4F` | `1` |   6035 |    1.4 |
-| `scalar` | `F1R Q4M C1R` | `1` |   6050 |    0.3 |
-| `scalar` | `F1R Q1  C2R` | `1` |   6083 |    1.3 |
-| `scalar` | `F1R Q2R C5M` | `1` |   6095 |    2.3 |
-| `scalar` | `F1R Q2R C2X` | `1` |   6132 |    0.3 |
-| `scalar` | `F1R Q2R C1X` | `1` |   6178 |    0.3 |
-| `scalar` | `F1R Q2X C1R` | `1` |   6269 |    0.3 |
-| `scalar` | `F1R Q1  C1R` | `1` |   6291 |    0.4 |
-| `scalar` | `F1R Q2R C2R` | `1` |   6393 |    0.4 |
-| `scalar` | `F1R Q2X C2R` | `1` |   6413 |    3.2 |
-| `scalar` | `F1R Q2R C1R` | `1` |   6463 |    0.4 |
-| `object` | `F1R Q1  C1X` | `0` |   8927 |    0.7 |
-| `object` | `F1R Q1  C1R` | `0` |   9256 |    1.7 |
+| type     | name          | v   |   solve mean |   solve stdv |   settles |   negates |   selects |   coerces |   reverts |
+|:---------|:--------------|:----|-------------:|-------------:|----------:|----------:|----------:|----------:|----------:|
+| `scalar` | `F4  Q3M C4F` | `1` |           35 |            5 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q3M C3 ` | `1` |           36 |            4 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q3M C4M` | `1` |           36 |            4 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q1  C3 ` | `1` |           37 |            5 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q1  C4F` | `1` |           37 |            5 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q1  C4M` | `1` |           37 |            5 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4F C3 ` | `1` |           38 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q3M C4F` | `1` |           38 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4F C4F` | `1` |           38 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4M C3 ` | `1` |           38 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4F C4M` | `1` |           38 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q3M C4M` | `1` |           38 |            4 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q3M C2X` | `1` |           39 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4M C4F` | `1` |           39 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4M C4M` | `1` |           39 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q3M C3 ` | `1` |           39 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q1  C2X` | `1` |           41 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q3M C2X` | `1` |           41 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q1  C4F` | `1` |           41 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q1  C3 ` | `1` |           41 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4F C3 ` | `1` |           41 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q1  C4M` | `1` |           41 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4F C2X` | `1` |           42 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4F C4F` | `1` |           42 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4F C4M` | `1` |           42 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4M C2X` | `1` |           42 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4M C3 ` | `1` |           42 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4M C4F` | `1` |           43 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4M C4M` | `1` |           43 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q1  C5F` | `1` |           44 |            5 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q1  C2X` | `1` |           44 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q3M C1X` | `1` |           45 |            4 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q3M C5F` | `1` |           45 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4F C5F` | `1` |           45 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q3M C5F` | `1` |           45 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q1  C1X` | `1` |           45 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q3M C2R` | `1` |           45 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2X C3 ` | `1` |           46 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4F C2X` | `1` |           46 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2X C4F` | `1` |           46 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2X C4M` | `1` |           46 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4F C1X` | `1` |           46 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4M C2X` | `1` |           46 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4M C5F` | `1` |           46 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q3M C1X` | `1` |           47 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4M C1X` | `1` |           47 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q3M C2R` | `1` |           48 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q1  C5F` | `1` |           49 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4F C5F` | `1` |           49 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q1  C1X` | `1` |           49 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q1  C5M` | `1` |           49 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4M C5F` | `1` |           50 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2X C3 ` | `1` |           50 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4F C5M` | `1` |           50 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2X C4F` | `1` |           50 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2X C2X` | `1` |           50 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2X C4M` | `1` |           50 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4F C1X` | `1` |           51 |            5 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q3M C5M` | `1` |           51 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4M C1X` | `1` |           51 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q3M C5M` | `1` |           52 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4M C5M` | `1` |           52 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `object` | `F3X Q1  C1X` | `0` |           52 |            6 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2R C3 ` | `1` |           54 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q1  C5M` | `1` |           54 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4F C5M` | `1` |           54 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2X C5F` | `1` |           55 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2R C4F` | `1` |           55 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q3M C1R` | `1` |           55 |            4 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2X C2X` | `1` |           55 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2X C1X` | `1` |           55 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2R C4M` | `1` |           55 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4M C5M` | `1` |           55 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q1  C2R` | `1` |           56 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q3M C1R` | `1` |           57 |            4 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4F C2R` | `1` |           57 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `object` | `F2X Q1  C1X` | `0` |           57 |            5 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4M C2R` | `1` |           58 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2R C3 ` | `1` |           58 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2R C4F` | `1` |           58 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2X C5F` | `1` |           59 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2R C4M` | `1` |           59 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2R C2X` | `1` |           60 |            5 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2X C1X` | `1` |           60 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2X C5M` | `1` |           60 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q1  C2R` | `1` |           61 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4F C2R` | `1` |           62 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4M C2R` | `1` |           62 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2R C5F` | `1` |           64 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q1  C1R` | `1` |           64 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2R C2X` | `1` |           64 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4F C1R` | `1` |           65 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2R C1X` | `1` |           65 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q4M C1R` | `1` |           66 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2X C5M` | `1` |           66 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2X C2R` | `1` |           66 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q1  C4F` | `1` |           67 |            3 |    509508 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q1  C4M` | `1` |           68 |            3 |    504492 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q1  C3 ` | `1` |           68 |            3 |    504374 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4F C3 ` | `1` |           68 |            3 |    502881 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4F C4F` | `1` |           68 |            3 |    499529 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q1  C1R` | `1` |           68 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2R C5F` | `1` |           68 |            5 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4F C4M` | `1` |           68 |            3 |    505215 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2R C5M` | `1` |           69 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2R C1X` | `1` |           69 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4M C3 ` | `1` |           70 |            2 |    503804 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4F C1R` | `1` |           70 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4M C4F` | `1` |           71 |            3 |    502010 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q4M C1R` | `1` |           71 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4M C4M` | `1` |           71 |            3 |    502080 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q1  C2X` | `1` |           72 |            3 |    498813 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2X C2R` | `1` |           72 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q1  C5F` | `1` |           72 |            2 |    502442 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4F C5F` | `1` |           73 |            2 |    501923 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4F C2X` | `1` |           73 |            3 |    500647 |    159600 |         1 |         0 |         0 |
+| `object` | `F3X Q1  C1R` | `0` |           73 |           10 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2R C5M` | `1` |           74 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4M C5F` | `1` |           74 |            2 |    504383 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q1  C1X` | `1` |           75 |            3 |    506298 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2R C2R` | `1` |           75 |            4 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4M C2X` | `1` |           75 |            3 |    497855 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2X C1R` | `1` |           75 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `object` | `F2X Q1  C1R` | `0` |           76 |            8 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q3M C3 ` | `1` |           76 |            2 |    456523 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4F C1X` | `1` |           76 |            3 |    507400 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q3M C4F` | `1` |           77 |            3 |    455867 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q1  C5M` | `1` |           78 |            1 |    500245 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2X C4F` | `1` |           78 |            3 |    501449 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2X C3 ` | `1` |           78 |            3 |    506866 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2X C4M` | `1` |           78 |            3 |    508818 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q3M C4M` | `1` |           79 |            4 |    461912 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4M C1X` | `1` |           79 |            2 |    500708 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4F C5M` | `1` |           79 |            2 |    502911 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2X C1R` | `1` |           79 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2R C2R` | `1` |           80 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q1  C3 ` | `1` |           81 |            3 |    506801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4M C5M` | `1` |           81 |            2 |    497456 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q1  C4F` | `1` |           81 |            4 |    504479 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4F C3 ` | `1` |           81 |            3 |    498926 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q1  C4M` | `1` |           81 |            3 |    505703 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4F C4F` | `1` |           81 |            3 |    500515 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2X C5F` | `1` |           82 |            3 |    509333 |    159600 |         1 |         0 |         0 |
+| `object` | `F3R Q1  C1X` | `0` |           82 |            6 |    505351 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4F C4M` | `1` |           82 |            3 |    497858 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q3M C2X` | `1` |           82 |            2 |    454526 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2X C2X` | `1` |           83 |            3 |    508012 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q2R C1R` | `1` |           83 |            3 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q3M C5F` | `1` |           84 |            2 |    463681 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4M C4F` | `1` |           84 |            2 |    499779 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4M C3 ` | `1` |           84 |            3 |    506264 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q1  C5F` | `1` |           85 |            3 |    504368 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q1  C2X` | `1` |           85 |            3 |    508293 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4F C5F` | `1` |           85 |            2 |    502841 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4M C4M` | `1` |           86 |            2 |    501884 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2X C1X` | `1` |           86 |            2 |    504213 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q3M C1X` | `1` |           86 |            3 |    460777 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4F C2X` | `1` |           86 |            4 |    508050 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q2R C1R` | `1` |           87 |            2 |    442679 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q3M C3 ` | `1` |           87 |            1 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2R C3 ` | `1` |           87 |            3 |    505819 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q3M C4M` | `1` |           87 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2R C4M` | `1` |           88 |            3 |    508178 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4M C5F` | `1` |           88 |            2 |    501579 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2R C4F` | `1` |           88 |            2 |    500140 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q3M C4F` | `1` |           88 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q1  C1X` | `1` |           89 |            3 |    507136 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2X C4F` | `1` |           90 |            4 |    503721 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2X C3 ` | `1` |           90 |            4 |    505795 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q3M C4F` | `1` |           90 |            3 |    458659 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4F C1X` | `1` |           90 |            2 |    501053 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4M C2X` | `1` |           90 |            3 |    504482 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2X C5M` | `1` |           91 |            2 |    507235 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q3M C3 ` | `1` |           91 |            4 |    464112 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2X C4M` | `1` |           91 |            3 |    499620 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q1  C2R` | `1` |           91 |            2 |    502844 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q3M C5M` | `1` |           91 |            2 |    459158 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4F C2R` | `1` |           91 |            3 |    503442 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q3M C2X` | `1` |           91 |            1 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q3M C4M` | `1` |           92 |            4 |    460178 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q1  C5M` | `1` |           92 |            2 |    503169 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4M C1X` | `1` |           92 |            2 |    505658 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4F C5M` | `1` |           93 |            2 |    506320 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2R C5F` | `1` |           93 |            2 |    507196 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4M C2R` | `1` |           93 |            3 |    507133 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2R C2X` | `1` |           93 |            2 |    505576 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q3M C5F` | `1` |           94 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2X C5F` | `1` |           95 |            3 |    507815 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4M C5M` | `1` |           95 |            2 |    504516 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2X C2X` | `1` |           96 |            4 |    502968 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2R C1X` | `1` |           96 |            2 |    510344 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q3M C2X` | `1` |           96 |            3 |    460381 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q3M C2R` | `1` |           97 |            1 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q3M C5F` | `1` |           97 |            2 |    463556 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q3M C1X` | `1` |           97 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q1  C1R` | `1` |           98 |            2 |    500172 |    159600 |         1 |         0 |         0 |
+| `object` | `F2R Q1  C1X` | `0` |           99 |            4 |    500733 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4F C1R` | `1` |           99 |            3 |    502270 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2X C1X` | `1` |           99 |            3 |    501336 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2R C4F` | `1` |           99 |            3 |    500378 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q3M C2R` | `1` |          100 |            2 |    462742 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2R C5M` | `1` |          100 |            1 |    502657 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2R C4M` | `1` |          100 |            3 |    505115 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q3M C1X` | `1` |          100 |            4 |    458808 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2R C3 ` | `1` |          101 |            3 |    511996 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q4M C1R` | `1` |          101 |            2 |    512269 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q3M C5M` | `1` |          101 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2X C2R` | `1` |          102 |            2 |    503402 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2X C5M` | `1` |          103 |            3 |    504043 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q1  C2R` | `1` |          103 |            3 |    504435 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4F C2R` | `1` |          104 |            3 |    503468 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q3M C5M` | `1` |          104 |            3 |    453724 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2R C5F` | `1` |          106 |            3 |    503242 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q3M C1R` | `1` |          106 |            2 |    460881 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2R C2X` | `1` |          106 |            3 |    507919 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q3M C1R` | `1` |          107 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `object` | `F3R Q1  C1R` | `0` |          107 |            7 |    505661 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4M C2R` | `1` |          108 |            3 |    504928 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2X C1R` | `1` |          109 |            2 |    505942 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q3M C3 ` | `1` |          109 |            5 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q3M C5F` | `1` |          109 |            2 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2R C1X` | `1` |          110 |            3 |    502923 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q1  C1R` | `1` |          111 |            2 |    501410 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2R C2R` | `1` |          111 |            2 |    501030 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q3M C4F` | `1` |          112 |            3 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q3M C4M` | `1` |          112 |            4 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q3M C2R` | `1` |          112 |            3 |    457361 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2R C5M` | `1` |          113 |            3 |    503453 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4F C1R` | `1` |          113 |            3 |    504335 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q4M C1R` | `1` |          114 |            2 |    503165 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2X C2R` | `1` |          115 |            3 |    505763 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q3M C5F` | `1` |          116 |            3 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q3M C3 ` | `1` |          117 |            4 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3R Q2R C1R` | `1` |          118 |            2 |    504834 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q3M C4M` | `1` |          120 |            4 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q3M C1R` | `1` |          121 |            4 |    459074 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q3M C4F` | `1` |          121 |            5 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q3M C5M` | `1` |          122 |            2 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2X C1R` | `1` |          122 |            3 |    506022 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q3M C2X` | `1` |          123 |            2 |   1124259 |    159600 |         1 |         0 |         0 |
+| `object` | `F2R Q1  C1R` | `0` |          123 |            9 |    501697 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2R C2R` | `1` |          124 |            3 |    504204 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q3M C1X` | `1` |          126 |            5 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q3M C5M` | `1` |          128 |            4 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q3M C2X` | `1` |          130 |            5 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2R Q2R C1R` | `1` |          132 |            3 |    506031 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q3M C1X` | `1` |          134 |            6 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q3M C2R` | `1` |          158 |            3 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q3M C2R` | `1` |          169 |            4 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F3X Q3M C1R` | `1` |          170 |            3 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F2X Q3M C1R` | `1` |          178 |            4 |   1124259 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q1  C3 ` | `1` |          207 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q1  C5F` | `1` |          208 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q3M C4M` | `1` |          213 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q1  C4F` | `1` |          214 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q3M C3 ` | `1` |          214 |            4 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q3M C4F` | `1` |          214 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q3M C2X` | `1` |          219 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4F C3 ` | `1` |          220 |            6 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q3M C5F` | `1` |          221 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q3M C2R` | `1` |          226 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q3M C1X` | `1` |          226 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q3M C5M` | `1` |          226 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4F C5F` | `1` |          226 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4F C4F` | `1` |          227 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q1  C4M` | `1` |          231 |            7 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4M C5F` | `1` |          236 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q3M C1R` | `1` |          237 |            3 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4M C3 ` | `1` |          240 |            6 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4F C4M` | `1` |          242 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q1  C5M` | `1` |          245 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4M C4F` | `1` |          246 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q1  C5F` | `1` |          253 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q1  C3 ` | `1` |          256 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q1  C4F` | `1` |          259 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4F C5M` | `1` |          262 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4M C4M` | `1` |          263 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q1  C2X` | `1` |          264 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q1  C4M` | `1` |          264 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4F C4F` | `1` |          264 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4F C5F` | `1` |          265 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4F C3 ` | `1` |          266 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4M C3 ` | `1` |          268 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4M C5F` | `1` |          273 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4M C5M` | `1` |          273 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4F C4M` | `1` |          274 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4M C4F` | `1` |          277 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4F C2X` | `1` |          278 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q1  C5M` | `1` |          278 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4M C4M` | `1` |          284 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4F C5M` | `1` |          287 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q1  C2X` | `1` |          291 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q1  C1X` | `1` |          295 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4M C5M` | `1` |          298 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4F C2X` | `1` |          303 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4M C2X` | `1` |          305 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2X C5F` | `1` |          306 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q1  C1X` | `1` |          307 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4F C1X` | `1` |          307 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2X C5F` | `1` |          307 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2X C3 ` | `1` |          310 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4F C1X` | `1` |          313 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2X C4F` | `1` |          315 |            3 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q1  C5F` | `1` |          315 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4M C2X` | `1` |          316 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2X C4M` | `1` |          318 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `object` | `F4  Q1  C1X` | `0` |          323 |            4 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2X C3 ` | `1` |          326 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4M C1X` | `1` |          328 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2X C4F` | `1` |          329 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4F C5F` | `1` |          329 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2X C4M` | `1` |          333 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2X C5M` | `1` |          333 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4M C1X` | `1` |          334 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q1  C4F` | `1` |          335 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q1  C3 ` | `1` |          335 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4M C5F` | `1` |          339 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4F C3 ` | `1` |          340 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q1  C4M` | `1` |          341 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4F C4F` | `1` |          343 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2X C5M` | `1` |          346 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4M C3 ` | `1` |          350 |            0 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q1  C5M` | `1` |          352 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2X C2X` | `1` |          353 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4F C4M` | `1` |          355 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4M C4F` | `1` |          358 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4F C5M` | `1` |          363 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2X C1X` | `1` |          365 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4M C4M` | `1` |          368 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4M C5M` | `1` |          374 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q1  C2X` | `1` |          382 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4F C2X` | `1` |          388 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2X C2X` | `1` |          394 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2R C5F` | `1` |          399 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2R C4F` | `1` |          403 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2R C3 ` | `1` |          403 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4M C2X` | `1` |          406 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2R C4M` | `1` |          412 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2X C5F` | `1` |          416 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2R C5M` | `1` |          419 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q1  C1X` | `1` |          427 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2X C1X` | `1` |          427 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4F C1X` | `1` |          431 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2X C3 ` | `1` |          434 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2X C4F` | `1` |          444 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4M C1X` | `1` |          446 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q1  C2R` | `1` |          447 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2X C5M` | `1` |          447 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2X C4M` | `1` |          448 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4F C2R` | `1` |          450 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q1  C2R` | `1` |          455 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2R C2X` | `1` |          455 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2R C5F` | `1` |          460 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4M C2R` | `1` |          462 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2R C1X` | `1` |          466 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4F C2R` | `1` |          468 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2R C3 ` | `1` |          474 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2R C4F` | `1` |          478 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q1  C1R` | `1` |          479 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2R C4M` | `1` |          487 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4M C2R` | `1` |          487 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4F C1R` | `1` |          492 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2R C5M` | `1` |          495 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q4M C1R` | `1` |          503 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `object` | `F4  Q1  C1R` | `0` |          505 |            8 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2X C2R` | `1` |          509 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2X C2X` | `1` |          510 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q1  C1R` | `1` |          526 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4F C1R` | `1` |          542 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2X C1R` | `1` |          544 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q4M C1R` | `1` |          556 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2X C1X` | `1` |          556 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q1  C2R` | `1` |          560 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2R C2X` | `1` |          564 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4F C2R` | `1` |          573 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2R C5F` | `1` |          574 |            0 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2R C3 ` | `1` |          591 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2R C2R` | `1` |          591 |            1 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2R C4F` | `1` |          594 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2R C1X` | `1` |          597 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2R C5M` | `1` |          602 |            0 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2R C4M` | `1` |          603 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2X C2R` | `1` |          605 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4M C2R` | `1` |          625 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F4  Q2R C1R` | `1` |          633 |            2 |   5473301 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q1  C1R` | `1` |          634 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4F C1R` | `1` |          647 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q4M C1R` | `1` |          662 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2R C2X` | `1` |          680 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2X C2R` | `1` |          698 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2X C1R` | `1` |          716 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2R C1X` | `1` |          723 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2R C2R` | `1` |          766 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2X C1R` | `1` |          793 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q3M C3 ` | `1` |          820 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q3M C4M` | `1` |          822 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q3M C5F` | `1` |          824 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q3M C4F` | `1` |          824 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q3M C2X` | `1` |          828 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q3M C5M` | `1` |          834 |            1 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q3M C2R` | `1` |          837 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5F Q2R C1R` | `1` |          841 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q3M C1X` | `1` |          845 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q3M C1R` | `1` |          857 |            2 |    160001 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2R C2R` | `1` |          862 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F5M Q2R C1R` | `1` |          951 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q1  C5F` | `1` |         1372 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q1  C3 ` | `1` |         1373 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q1  C4F` | `1` |         1376 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4F C5F` | `1` |         1392 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4M C5F` | `1` |         1393 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4F C3 ` | `1` |         1395 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4F C4F` | `1` |         1403 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q1  C4M` | `1` |         1404 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q1  C5M` | `1` |         1405 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4M C4F` | `1` |         1414 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4F C4M` | `1` |         1419 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4M C3 ` | `1` |         1421 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4M C5M` | `1` |         1426 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4M C4M` | `1` |         1432 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4F C5M` | `1` |         1438 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q1  C2X` | `1` |         1454 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4F C2X` | `1` |         1467 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q1  C1X` | `1` |         1487 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4M C2X` | `1` |         1488 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2X C5F` | `1` |         1508 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4F C1X` | `1` |         1508 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4M C1X` | `1` |         1528 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2X C3 ` | `1` |         1542 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2X C4F` | `1` |         1542 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2X C4M` | `1` |         1548 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2X C5M` | `1` |         1561 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2X C2X` | `1` |         1615 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q1  C2R` | `1` |         1642 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4F C2R` | `1` |         1663 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2X C1X` | `1` |         1666 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2R C5F` | `1` |         1672 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4M C2R` | `1` |         1680 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2R C4F` | `1` |         1697 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2R C4M` | `1` |         1702 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2R C5M` | `1` |         1705 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q1  C1R` | `1` |         1728 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2R C3 ` | `1` |         1729 |            1 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4F C1R` | `1` |         1738 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q4M C1R` | `1` |         1757 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2R C2X` | `1` |         1790 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2R C1X` | `1` |         1839 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2X C2R` | `1` |         1863 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `object` | `F1X Q1  C1X` | `0` |         1903 |           11 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2X C1R` | `1` |         1910 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2R C2R` | `1` |         1996 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1X Q2R C1R` | `1` |         2086 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `object` | `F1X Q1  C1R` | `0` |         2250 |           12 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4F C5F` | `1` |         5313 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q1  C5M` | `1` |         5351 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4M C5F` | `1` |         5371 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4F C5M` | `1` |         5377 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q1  C5F` | `1` |         5383 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4F C3 ` | `1` |         5383 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4F C4M` | `1` |         5396 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4F C4F` | `1` |         5409 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4M C4F` | `1` |         5411 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4M C3 ` | `1` |         5416 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q1  C3 ` | `1` |         5421 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4M C5M` | `1` |         5428 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4M C4M` | `1` |         5430 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q1  C4F` | `1` |         5432 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q1  C4M` | `1` |         5452 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q1  C2X` | `1` |         5512 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4F C2X` | `1` |         5537 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4M C2X` | `1` |         5568 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2X C5F` | `1` |         5568 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4F C1X` | `1` |         5591 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q1  C1X` | `1` |         5603 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4M C1X` | `1` |         5604 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2X C3 ` | `1` |         5611 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2X C5M` | `1` |         5620 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2X C4F` | `1` |         5654 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2X C4M` | `1` |         5680 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2R C5F` | `1` |         5697 |            3 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2X C2X` | `1` |         5707 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2X C1X` | `1` |         5750 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2R C3 ` | `1` |         5770 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2R C4M` | `1` |         5788 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2R C4F` | `1` |         5800 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4F C2R` | `1` |         5815 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q1  C2R` | `1` |         5824 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2R C5M` | `1` |         5830 |            5 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4M C2R` | `1` |         5832 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4F C1R` | `1` |         5899 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q4M C1R` | `1` |         5916 |            2 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2R C2X` | `1` |         5923 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2R C1X` | `1` |         5958 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q1  C1R` | `1` |         5959 |            6 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2X C1R` | `1` |         6053 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2X C2R` | `1` |         6087 |            6 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2R C2R` | `1` |         6173 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `scalar` | `F1R Q2R C1R` | `1` |         6252 |            4 |  10746801 |    159600 |         1 |         0 |         0 |
+| `object` | `F1R Q1  C1X` | `0` |         8341 |            7 |  10746801 |    159600 |         1 |         0 |         0 |
+| `object` | `F1R Q1  C1R` | `0` |         8631 |            8 |  10746801 |    159600 |         1 |         0 |         0 |
+
+Contribution of duration per module:
+
+| type   | module   | v   |   mean Δ time |   mean Δ settles |   mean Δ negates |   mean Δ reverts |
+|:-------|:---------|:----|--------------:|-----------------:|-----------------:|-----------------:|
+| object | F3X      | 0   |            +0 |               +0 |               +0 |               +0 |
+| object | F2X      | 0   |            +4 |               +0 |               +0 |               +0 |
+| scalar | F3X      | 1   |           +14 |          +160710 |               +0 |               +0 |
+| scalar | F2X      | 1   |           +19 |          +160710 |               +0 |               +0 |
+| object | F3R      | 0   |           +32 |           +62827 |               +0 |               +0 |
+| scalar | F3R      | 1   |           +34 |          +101105 |               +0 |               +0 |
+| scalar | F2R      | 1   |           +47 |          +101093 |               +0 |               +0 |
+| object | F2R      | 0   |           +48 |           +58536 |               +0 |               +0 |
+| scalar | F4       | 1   |          +259 |         +4192185 |               +0 |               +0 |
+| scalar | F5F      | 1   |          +277 |         +8586768 |               +0 |               +0 |
+| object | F4       | 0   |          +351 |         +5030622 |               +0 |               +0 |
+| scalar | F5M      | 1   |          +378 |         +8586768 |               +0 |               +0 |
+| scalar | F1X      | 1   |         +1305 |         +8586768 |               +0 |               +0 |
+| object | F1X      | 0   |         +2014 |        +10304122 |               +0 |               +0 |
+| scalar | F1R      | 1   |         +4802 |         +8586768 |               +0 |               +0 |
+| object | F1R      | 0   |         +8423 |        +10304122 |               +0 |               +0 |
+| scalar | Q3M      | 1   |           +21 |          +141548 |               +0 |               +0 |
+| scalar | Q1       | 1   |          +756 |         +5295611 |               +0 |               +0 |
+| scalar | Q4F      | 1   |          +759 |         +5295298 |               +0 |               +0 |
+| scalar | Q4M      | 1   |          +770 |         +5295426 |               +0 |               +0 |
+| scalar | Q2X      | 1   |          +835 |         +5295826 |               +0 |               +0 |
+| scalar | Q2R      | 1   |          +920 |         +5295809 |               +0 |               +0 |
+| object | Q1       | 0   |             - |                - |                - |                - |
+| object | C1X      | 0   |            +0 |               +0 |               +0 |               +0 |
+| scalar | C5F      | 1   |            +4 |             +446 |               +0 |               +0 |
+| scalar | C3       | 1   |           +10 |             +480 |               +0 |               +0 |
+| scalar | C4F      | 1   |           +13 |             -226 |               +0 |               +0 |
+| scalar | C4M      | 1   |           +18 |             +237 |               +0 |               +0 |
+| scalar | C5M      | 1   |           +25 |              -62 |               +0 |               +0 |
+| scalar | C2X      | 1   |           +48 |             +172 |               +0 |               +0 |
+| scalar | C1X      | 1   |           +67 |             +341 |               +0 |               +0 |
+| object | C1R      | 0   |          +130 |             +182 |               +0 |               +0 |
+| scalar | C2R      | 1   |          +153 |             +232 |               +0 |               +0 |
+| scalar | C1R      | 1   |          +189 |             +336 |               +0 |               +0 |
 
 ### Microarchitecture Exploration
 
@@ -585,95 +624,95 @@ Reference from [kernel-bench.csv](kernel-bench.csv):
 
 ```
 Elapsed Time                           60.00s
-Clockticks                    308,635,502,000
-Instructions Retired        1,228,686,064,000
+Clockticks                    296,479,876,000
+Instructions Retired        1,121,724,242,000
 CPI Rate                                 0.3%
-MUX Reliability                         93.7%
+MUX Reliability                         99.6%
 
-Retiring                                56.3%
+Retiring                                51.9%
 
-Front-End Bound                         14.9%
-  Front-End Latency                      4.8%
-  Front-End Bandwidth                   10.1%
+Front-End Bound                         16.6%
+  Front-End Latency                      3.6%
+  Front-End Bandwidth                   13.0%
 
-Bad Speculation                         12.9%
-  Branch Mispredict                     11.7%
+Bad Speculation                         13.9%
+  Branch Mispredict                     12.8%
 
-Back-End Bound                          15.9%
-  Memory Bound                           9.7%
-    L1 Bound                             2.8%
-    L2 Bound                             1.2%
-    L3 Bound                             0.7%
-    DRAM Bound                           9.1%
+Back-End Bound                          17.6%
+  Memory Bound                           9.4%
+    L1 Bound                             3.9%
+    L2 Bound                             0.1%
+    L3 Bound                             0.8%
+    DRAM Bound                           7.8%
     Store Bound                          0.4%
-  Core Bound                             6.2%
+  Core Bound                             8.2%
     Divider                              0.0%
-    Serializing Operations               2.7%
-    Port Utilization                    18.6%
+    Serializing Operations               1.8%
+    Port Utilization                    15.3%
 
 ```
 
 ### gecode
 
 ```
-Elapsed Time                           60.02s
-Clockticks                    777,072,588,000
-Instructions Retired        1,435,048,692,000
-CPI Rate                                 0.5%
-MUX Reliability                         98.4%
+Elapsed Time                         60.01s
+Clockticks                  308,114,896,000
+Instructions Retired        709,823,570,000
+CPI Rate                               0.4%
+MUX Reliability                       98.3%
 
-Retiring                                34.9%
+Retiring                              36.6%
 
-Front-End Bound                         24.7%
-  Front-End Latency                     13.4%
-  Front-End Bandwidth                   11.3%
+Front-End Bound                       29.7%
+  Front-End Latency                   16.8%
+  Front-End Bandwidth                 12.8%
 
-Bad Speculation                          5.4%
-  Branch Mispredict                      6.6%
+Bad Speculation                        8.0%
+  Branch Mispredict                    6.9%
 
-Back-End Bound                          35.0%
-  Memory Bound                          16.8%
-    L1 Bound                            15.4%
-    L2 Bound                             0.9%
-    L3 Bound                             2.4%
-    DRAM Bound                           5.8%
-    Store Bound                          0.5%
-  Core Bound                            18.1%
-    Divider                              0.4%
-    Serializing Operations              22.8%
-    Port Utilization                    19.7%
+Back-End Bound                        25.7%
+  Memory Bound                        14.9%
+    L1 Bound                          11.6%
+    L2 Bound                           1.7%
+    L3 Bound                           2.7%
+    DRAM Bound                         6.6%
+    Store Bound                        1.0%
+  Core Bound                          10.9%
+    Divider                            0.9%
+    Serializing Operations            11.1%
+    Port Utilization                  19.7%
 
 ```
 
 ### chuffed
 
 ```
-Elapsed Time                         59.99s
-Clockticks                  304,907,404,000
-Instructions Retired        684,436,166,000
+Elapsed Time                         60.00s
+Clockticks                  296,979,518,000
+Instructions Retired        731,301,188,000
 CPI Rate                               0.4%
-MUX Reliability                       99.3%
+MUX Reliability                       99.2%
 
-Retiring                              40.2%
+Retiring                              42.2%
 
-Front-End Bound                       22.0%
-  Front-End Latency                   10.3%
-  Front-End Bandwidth                 11.7%
+Front-End Bound                       21.6%
+  Front-End Latency                    9.2%
+  Front-End Bandwidth                 12.4%
 
-Bad Speculation                        7.6%
-  Branch Mispredict                    4.2%
+Bad Speculation                        4.8%
+  Branch Mispredict                    4.1%
 
-Back-End Bound                        30.2%
-  Memory Bound                        19.7%
-    L1 Bound                          16.3%
-    L2 Bound                           0.0%
-    L3 Bound                           1.7%
-    DRAM Bound                        12.2%
-    Store Bound                        1.5%
-  Core Bound                          10.5%
+Back-End Bound                        31.4%
+  Memory Bound                        20.1%
+    L1 Bound                          15.5%
+    L2 Bound                           0.1%
+    L3 Bound                           1.6%
+    DRAM Bound                        10.9%
+    Store Bound                        1.6%
+  Core Bound                          11.3%
     Divider                            0.2%
-    Serializing Operations             5.6%
-    Port Utilization                  20.4%
+    Serializing Operations             5.7%
+    Port Utilization                  19.1%
 
 ```
 
@@ -681,30 +720,31 @@ Back-End Bound                        30.2%
 
 ```
 Elapsed Time                         60.00s
-Clockticks                  388,728,464,000
-Instructions Retired        967,614,384,000
-CPI Rate                               0.4%
-MUX Reliability                       97.9%
+Clockticks                  293,387,686,000
+Instructions Retired        898,709,210,000
+CPI Rate                               0.3%
+MUX Reliability                       97.3%
 
-Retiring                              50.0%
+Retiring                              49.1%
 
-Front-End Bound                       35.3%
-  Front-End Latency                   16.1%
-  Front-End Bandwidth                 19.3%
+Front-End Bound                       38.0%
+  Front-End Latency                   17.7%
+  Front-End Bandwidth                 20.3%
 
-Bad Speculation                        2.5%
-  Branch Mispredict                    3.0%
+Bad Speculation                        4.4%
+  Branch Mispredict                    2.3%
 
-Back-End Bound                        12.2%
-  Memory Bound                         7.0%
-    L1 Bound                          14.8%
+Back-End Bound                         8.5%
+  Memory Bound                         4.5%
+    L1 Bound                           8.5%
     L2 Bound                           0.8%
-    L3 Bound                           1.1%
-    DRAM Bound                         3.9%
-    Store Bound                        0.5%
-  Core Bound                           5.2%
+    L3 Bound                           0.6%
+    DRAM Bound                         1.8%
+    Store Bound                        0.3%
+  Core Bound                           4.1%
     Divider                            0.5%
-    Serializing Operations             4.8%
-    Port Utilization                  29.5%
+    Serializing Operations             3.9%
+    Port Utilization                  26.9%
 
 ```
+

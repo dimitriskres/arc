@@ -21,7 +21,7 @@ fn main()
     {
         let model = & latin::method::v1::model::ScalarModel::new(size);
         
-        let Some(report) = arc::analyze::gauge::<_, Audit<_>, Field<_>, Queue<_>, Cache<_>, Probe<_>>(model, TIMEOUT, Some(latin::validate)) else
+        let Some(report) = arc::analyze::gauge::<_, Audit<_>, Field<_>, Queue<_>, Cache<_>, Probe<_>>(model, TIMEOUT, latin::validate) else
         {
             continue;
         };

@@ -46,6 +46,8 @@ KERNEL_UARCH_PS1_PATH = os.path.join(ROOT_PATH, 'kernel-uarch.ps1')
 
 KERNEL_BENCH_CSV_PATH = os.path.join(BASE_PATH, 'kernel-bench.csv')
 
+KERNEL_BENCH_STATISTICS_CSV_PATH = os.path.join(BASE_PATH, 'kernel-bench-statistics.csv')
+
 SOLVER_UARCH_PS1_PATH = os.path.join(ROOT_PATH, 'solver-uarch.ps1')
 
 GENERAL_UARCH_TIMEOUT = 60
@@ -102,25 +104,68 @@ BASE_TEMPLATE_PATH = os.path.join(BASE_PATH, 'template.md')
 BASE_README_PATH = os.path.join(BASE_PATH, 'README.md')
 
 def run(command: list[str], capture: bool = False, stdout = None, stderr = None, text: bool = True, timeout: int | None = None, codes = [0]):
-    
-    mode = 'w+' if text else 'w+b'
-    
+    """Measure peak committed bytes across a fresh Windows job, including child processes."""
+    import msvcrt
+    import win32api
+    import win32con
+    import win32event
+    import win32job
+    import win32process
+
     with contextlib.ExitStack() as stack:
         
+        mode = 'w+' if text else 'w+b'
+
         if capture:
             stdout = stack.enter_context(tempfile.TemporaryFile(mode = mode))
             stderr = stack.enter_context(tempfile.TemporaryFile(mode = mode))
 
-        process = subprocess.Popen(command, cwd = ROOT_PATH, stdout = stdout, stderr = stderr, text = text, creationflags = subprocess.CREATE_NEW_PROCESS_GROUP)
+        job = win32job.CreateJobObject(None, 'arc-' + os.urandom(16).hex())
+        stack.callback(job.Close)
 
-        expired = False
-        
+        info_class = win32job.JobObjectExtendedLimitInformation
+        limits = win32job.QueryInformationJobObject(job, info_class)
+        limits['BasicLimitInformation']['LimitFlags'] |= win32job.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        win32job.SetInformationJobObject(job, info_class, limits)
+
+        stdin = stack.enter_context(open(os.devnull, 'rb'))
+        stdout = sys.stdout if stdout is None else stdout
+        stderr = sys.stderr if stderr is None else stderr
+
+        startup = win32process.STARTUPINFO()
+        startup.dwFlags = subprocess.STARTF_USESTDHANDLES
+        handles = [msvcrt.get_osfhandle(stream.fileno()) for stream in (stdin, stdout, stderr)]
+        startup.hStdInput, startup.hStdOutput, startup.hStdError = handles
+
+        with contextlib.ExitStack() as inheritance:
+            for handle in handles:
+                if os.get_handle_inheritable(handle):
+                    continue
+                os.set_handle_inheritable(handle, True)
+                inheritance.callback(os.set_handle_inheritable, handle, False)
+
+            flags = win32con.CREATE_SUSPENDED | subprocess.CREATE_NEW_PROCESS_GROUP
+            process, thread, _, _ = win32process.CreateProcess(None, subprocess.list2cmdline(command), None, None, True, flags, None, ROOT_PATH, startup)
+            stack.callback(process.Close)
+            stack.callback(thread.Close)
+
         try:
-            process.wait(timeout = timeout)
-        except subprocess.TimeoutExpired:
-            expired = True
-            subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'], stdout = subprocess.DEVNULL, stderr = subprocess.DEVNULL, check = False)
-            process.wait()
+            win32job.AssignProcessToJobObject(job, process)
+        except BaseException:
+            win32api.TerminateProcess(process, 1)
+            raise
+
+        win32process.ResumeThread(thread)
+        milliseconds = win32event.INFINITE if timeout is None else int(timeout * 1000)
+        status = win32event.WaitForSingleObject(process, milliseconds)
+        expired = status == win32event.WAIT_TIMEOUT
+
+        if expired:
+            win32job.TerminateJobObject(job, 1)
+            win32event.WaitForSingleObject(process, win32event.INFINITE)
+
+        returncode = win32process.GetExitCodeProcess(process)
+        peak_memory = win32job.QueryInformationJobObject(job, info_class)['PeakJobMemoryUsed']
 
         if capture:
             stdout.seek(0)
@@ -134,10 +179,14 @@ def run(command: list[str], capture: bool = False, stdout = None, stderr = None,
         if expired:
             raise subprocess.TimeoutExpired(command, timeout, output = output, stderr = errors)
 
-        if not process.returncode in codes:
-            raise subprocess.CalledProcessError(process.returncode, command, output = output, stderr = errors)
+        if returncode not in codes:
+            raise subprocess.CalledProcessError(returncode, command, output = output, stderr = errors)
 
-        return subprocess.CompletedProcess(command, process.returncode, output, errors)
+        result = subprocess.CompletedProcess(command, returncode, output, errors)
+        
+        result.peak_memory = peak_memory
+        
+    return result
 
 def get_url_path(path: str) -> str:
     
@@ -365,7 +414,7 @@ def kernel_bench(writer, version: str):
                 except subprocess.TimeoutExpired:
                     return
                 
-                solve_duration, total_duration = process.stdout.split(',')
+                solve_duration, total_duration, *_ = process.stdout.split(',')
                 
                 solve_duration = int(solve_duration)
                 
@@ -373,7 +422,7 @@ def kernel_bench(writer, version: str):
                 
                 setup_duration = total_duration - solve_duration
                 
-                writer.writerow([tick, 'kernel', version, setup_duration, solve_duration])
+                writer.writerow([tick, 'kernel', version, setup_duration, solve_duration, process.peak_memory])
                 
                 progress.update(1)
             
@@ -408,20 +457,85 @@ def solver_bench(writer, name: str):
                 else:
                     solve_duration = int(decimal.Decimal(solve_match.group(1)) * 1_000_000_000)
                 
-                writer.writerow([tick, name, '-', setup_duration, solve_duration])
+                writer.writerow([tick, name, '-', setup_duration, solve_duration, process.peak_memory])
                 
                 progress.update(1)
                 
+KernelSample = collections.namedtuple('KernelSample', ['locates', 'settles', 'negates', 'selects', 'coerces', 'reverts'])
+
+def kernel_bench_contribution_display(means, samples):
+
+    rows = []
+
+    for index in range(3):
+        buckets = collections.defaultdict(dict)
+        contributions = {}
+
+        for configuration in means:
+            version, kind, field, queue, cache, probe = configuration.split('_')
+            version = version.lower().removeprefix('v')
+            modules = (field, queue, cache)
+            module = modules[index]
+            fixed = modules[:index] + modules[index + 1:]
+            buckets[(version, kind, probe, fixed)][module] = configuration
+            contributions.setdefault((kind, module, version), [])
+
+        for (version, kind, _, _), configurations in buckets.items():
+            if len(configurations) < 2:
+                continue
+            
+            baseline = min(configurations.values(), key = lambda key: (means[key], key))
+            
+            reference = samples[baseline.lower()]
+
+            for module, key in configurations.items():
+                sample = samples[key.lower()]
+                duration = means[key] - means[baseline]
+                settles = sample.settles - reference.settles
+                negates = sample.negates - reference.negates
+                reverts = sample.reverts - reference.reverts
+                contributions[(kind, module, version)].append((duration, settles, negates, reverts))
+
+        module_rows = []
+
+        for (kind, module, version), values in contributions.items():
+            averages = [statistics.mean(column) for column in zip(*values)] if values else [None] * 4
+            module_rows.append([kind, module, version, *averages])
+
+        module_rows.sort(key = lambda row: (row[3] is None, row[3], row[1], row[0], row[2]))
+        rows.extend(module_rows)
+
+    for row in rows:
+        for column in range(3, 7):
+            if row[column] is not None:
+                row[column] = f'{round(row[column]):+d}'
+
+    return tabulate.tabulate(
+        rows,
+        headers = ['type', 'module', 'v', 'mean Δ time', 'mean Δ settles', 'mean Δ negates', 'mean Δ reverts'],
+        tablefmt = 'pipe',
+        missingval = '-',
+        disable_numparse = [3, 4, 5, 6],
+        colalign = ['left'] * 3 + ['right'] * 4
+    )
+
 def kernel_bench_display():
+
+    samples = {}
     
+    with open(KERNEL_BENCH_STATISTICS_CSV_PATH, 'r', encoding = 'utf-8-sig', newline = '') as file:
+        for name, _, locates, settles, negates, selects, coerces, reverts, _ in csv.reader(file):
+            samples[name.lower()] = KernelSample(int(locates), int(settles), int(negates), int(selects), int(coerces), int(reverts))
+
     records = collections.defaultdict(list)
     with open(KERNEL_BENCH_CSV_PATH, 'r', newline = '') as file:
         for (name, duration) in csv.reader(file):
             records[name].append(int(duration))
             
+    means = {}
     rows = []
-    for name, durations in records.items():
-        version, type, name = name.split('_', 2)
+    for configuration, durations in records.items():
+        version, type, name = configuration.split('_', 2)
         version = version.lower().removeprefix('v')
         modules = (part.ljust(3, ' ') for part in name.split('_') if not part.startswith('P'))
         name = ' '.join(modules)
@@ -429,7 +543,8 @@ def kernel_bench_display():
         stdv = statistics.stdev(durations)
         stdv = stdv / mean * 100
         mean = mean / 1_000_000
-        rows.append([type, name, version, mean, stdv])
+        means[configuration] = mean
+        rows.append([type, name, version, mean, stdv, *samples[configuration.lower()][1:]])
         
     rows = sorted(rows, key = lambda row: (row[3], row[4]))
 
@@ -443,35 +558,46 @@ def kernel_bench_display():
         
     text = tabulate.tabulate(
         tabrows, 
-        headers = ['type', 'name', 'v', 'mean', 'stdv'], 
+        headers = ['type', 'name', 'v', 'solve mean', 'solve stdv', 'settles', 'negates', 'selects', 'coerces', 'reverts'], 
         tablefmt = 'pipe', 
-        floatfmt = ['', '', '', '.0f', '.1f'],
-        colalign = ['left', 'left', 'left', 'right', 'right']
+        floatfmt = '.0f',
+        colalign = ['left'] * 3 + ['right'] * 7
     )
     
-    return (rows, text)
+    contribution_text = kernel_bench_contribution_display(means, samples)
+    
+    return (rows, text, contribution_text)
+
+def relative_stdv(values, mean):
+    
+    if len(values) < 2:
+        return None
+    
+    return statistics.stdev(values) / mean * 100 if mean else 0
 
 def solver_bench_display():
 
     records = collections.defaultdict(list)
     with open(SOLVER_BENCH_CSV_PATH, 'r', newline = '') as file:
-        for (tick, name, version, setup_duration, solve_duration) in csv.reader(file):
-            records[(int(tick), name, version)].append((int(setup_duration), int(solve_duration)))
+        for tick, name, version, setup_duration, solve_duration, *memory in csv.reader(file):
+            peak_memory = int(memory[0]) if memory and memory[0].strip() else None
+            records[(int(tick), name, version)].append((int(setup_duration), int(solve_duration), peak_memory))
             
     rows = []
     for (tick, name, version), durations in records.items():
-        setup_durations, solve_durations = zip(*durations)
+        setup_durations, solve_durations, peak_memories = zip(*durations)
         setup_mean = statistics.mean(setup_durations)
-        setup_stdv = statistics.stdev(setup_durations)
+        setup_stdv = relative_stdv(setup_durations, setup_mean)
         solve_mean = statistics.mean(solve_durations)
-        solve_stdv = statistics.stdev(solve_durations)
-        setup_stdv = (setup_stdv / setup_mean * 100) if setup_mean != 0 else 0
-        solve_stdv = (solve_stdv / solve_mean * 100) if solve_mean != 0 else 0
+        solve_stdv = relative_stdv(solve_durations, solve_mean)
         setup_mean = setup_mean / 1_000_000
         solve_mean = solve_mean / 1_000_000
-        rows.append([tick, name, version, setup_mean, setup_stdv, solve_mean, solve_stdv])
+        memories = [memory / 1_048_576 for memory in peak_memories if memory is not None]
+        memory_mean = statistics.mean(memories) if memories else None
+        memory_stdv = relative_stdv(memories, memory_mean)
+        rows.append([tick, name, version, setup_mean, setup_stdv, solve_mean, solve_stdv, memory_mean, memory_stdv])
         
-    rows = sorted(rows, key = lambda row: (- row[0], row[3] + row[5], row[6], row[4]))
+    rows = sorted(rows, key = lambda row: (- row[0], row[3] + row[5], row[6] or 0, row[4] or 0))
     
     tabrows = []
     
@@ -483,10 +609,11 @@ def solver_bench_display():
     
     text = tabulate.tabulate(
         tabrows, 
-        headers = ['tick', 'name', 'v', 'st mean', 'st stdv', 'sv mean', 'sv stdv'], 
+        headers = ['tick', 'name', 'v', 'setup mean', 'setup stdv', 'solve mean', 'solve stdv', 'memory mean', 'memory stdv'],
+        missingval = '-', 
         tablefmt = 'pipe', 
-        floatfmt = ['', '', '', '.0f', '.1f', '.0f', '.1f'],
-        colalign = ['left', 'left', 'left', 'right', 'right', 'right', 'right']
+        floatfmt = '.0f',
+        colalign = ['left', 'left', 'left', 'right', 'right', 'right', 'right', 'right', 'right']
     )
     
     return (rows, text)
@@ -496,7 +623,7 @@ def solver_bench_plot():
     records = collections.defaultdict(list)
 
     with open(SOLVER_BENCH_CSV_PATH, 'r', newline = '') as file:
-        for tick, name, version, setup_duration, solve_duration in csv.reader(file):
+        for tick, name, version, setup_duration, solve_duration, *_ in csv.reader(file):
             total_duration = int(setup_duration) + int(solve_duration)
             records[(name, version, int(tick))].append(total_duration)
 
@@ -575,7 +702,7 @@ def main_display():
     
     solver_bench_csv_path = SOLVER_BENCH_CSV_PATH
     
-    kernel_bench_rows, kernel_bench_text = kernel_bench_display()
+    kernel_bench_rows, kernel_bench_text, kernel_bench_contribution_text = kernel_bench_display()
         
     solver_bench_rows, solver_bench_text = solver_bench_display()
     
@@ -615,10 +742,10 @@ def main_display():
         
     tune_display_text = '\n\n'.join(tune_display_texts)
 
-    with open(BASE_TEMPLATE_PATH, mode = 'r') as file:
+    with open(BASE_TEMPLATE_PATH, mode = 'r', encoding = 'utf-8') as file:
         base_template = file.read()
         
-    with open(ROOT_TEMPLATE_PATH, mode = 'r') as file:
+    with open(ROOT_TEMPLATE_PATH, mode = 'r', encoding = 'utf-8') as file:
         root_template = file.read()
     
     text = root_template.format(
@@ -637,6 +764,7 @@ def main_display():
         solver_bench_svg_path = get_url_path(solver_bench_svg_path),
         solver_bench_text = solver_bench_text,
         kernel_bench_text = kernel_bench_text,
+        kernel_bench_contribution_text = kernel_bench_contribution_text,
         tune_display_text = tune_display_text
     )
     
@@ -644,9 +772,9 @@ def main_display():
         process_text = text
     )
     
-    with open(BASE_README_PATH, mode = 'w') as file:
+    with open(BASE_README_PATH, mode = 'w', encoding = 'utf-8') as file:
         file.write(text)
     
 if __name__ == '__main__':
-    # main_perform()
+    main_perform()
     main_display()

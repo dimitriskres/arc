@@ -1,4 +1,4 @@
-Mean reported in milliseconds. Standard deviation reported in % of the mean. 
+All means reported in milliseconds. Standard deviation reported in % of the mean. 
 
 ### Cross-Solver Benchmark
 
@@ -19,6 +19,11 @@ Reference from [kernel-bench.csv]({kernel_bench_csv_path}):
 
 {kernel_bench_text}
 
+Contribution of duration per module:
+
+{kernel_bench_contribution_text}
+
 ### Microarchitecture Exploration
 
 {tune_display_text}
+

@@ -43,10 +43,10 @@ pub struct GaugeReport
     pub reverts: usize,
     pub signal: crate::coerce::signal::Signal,
     pub duration: std::time::Duration,
-    pub validation: Option<String>
+    pub validation: String
 }
 
-pub fn gauge<Model, Audit, Field, Queue, Cache, Probe>(model: Model, timeout: std::time::Duration, validate: Option<fn(Model, & Field) -> String>) -> Option<GaugeReport>
+pub fn gauge<Model, Audit, Field, Queue, Cache, Probe>(model: Model, timeout: std::time::Duration, validate: fn(Model, & Field) -> String) -> Option<GaugeReport>
 where
     Model: crate::model::ModelLike + Copy,
     Audit: crate::assert::audit::AuditLike<Model, Field> + crate::coerce::revert::Revertible,
@@ -128,7 +128,7 @@ where
 
     let duration = instant.elapsed();
 
-    let validation = validate.and_then(|validate| validate(model, solver.inner().field()).into());
+    let validation = validate(model, solver.inner().field());
 
     let report = GaugeReport { nexts, locates, settles, negates, selects, coerces, reverts, signal, duration, validation };
 
@@ -144,7 +144,7 @@ pub struct BenchReport
     pub durations: Box<[std::time::Duration]>
 }
 
-pub fn bench<Model, Audit, Field, Queue, Cache, Probe>(model: Model, minimum: usize, prepare: std::time::Duration, mut timeout: std::time::Duration, validate: Option<fn(Model, & Field) -> String>) -> BenchReport
+pub fn bench<Model, Audit, Field, Queue, Cache, Probe>(model: Model, minimum: usize, prepare: std::time::Duration, mut timeout: std::time::Duration, validate: fn(Model, & Field) -> String) -> BenchReport
 where
     Model: crate::model::ModelLike + Copy,
     Audit: crate::assert::audit::AuditLike<Model, Field> + crate::coerce::revert::Revertible,
@@ -166,7 +166,7 @@ where
 
     assert!(matches!(sample.signal, crate::coerce::signal::Signal::Finish), "bench gauge did not finish");
 
-    assert_eq!(sample.validation.as_deref(), Some("ok"), "bench guage failed validation");
+    assert_eq!(sample.validation, "ok", "bench guage failed validation");
 
     loop
     {
@@ -177,7 +177,7 @@ where
 
         let report = solve(model);
 
-        assert!( matches!(report.signal, crate::coerce::signal::Signal::Finish), "bentch solve did not finish");
+        assert!(matches!(report.signal, crate::coerce::signal::Signal::Finish), "bentch solve did not finish");
 
         if instant.elapsed() < prepare
         {
@@ -198,4 +198,45 @@ where
     let report = BenchReport { sample, durations };
 
     return report;
+}
+
+pub fn get_bench_write_handle(duration_file_path: & str, showcase_file_path: & str) -> impl FnMut((&str, BenchReport))
+{
+    let duration_file = std::fs::OpenOptions::new().create(true).append(true).open(duration_file_path).unwrap();
+
+    let mut duration_writer = csv::WriterBuilder::new().has_headers(false).from_writer(duration_file);
+
+    let showcase_file = std::fs::OpenOptions::new().create(true).append(true).open(showcase_file_path).unwrap();
+
+    let mut showcase_writer = csv::WriterBuilder::new().has_headers(false).from_writer(showcase_file);
+
+    let handle = move |(name, report): (& str, BenchReport)|
+    {
+        for duration in report.durations.iter()
+        {
+            let duration = duration.as_nanos().to_string();
+
+            duration_writer.write_record(& [name, & duration]).unwrap();
+
+            duration_writer.flush().unwrap();
+        };
+
+        let sample = report.sample;
+
+        let sample_row = [
+            name,
+            & sample.nexts.to_string(), 
+            & sample.locates.to_string(), 
+            & sample.settles.to_string(), 
+            & sample.negates.to_string(), 
+            & sample.selects.to_string(), 
+            & sample.coerces.to_string(), 
+            & sample.reverts.to_string(), 
+            & sample.validation
+        ];
+
+        showcase_writer.write_record(& sample_row).unwrap();
+    };
+
+    return handle;
 }

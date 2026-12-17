@@ -9,21 +9,7 @@ type AuditV0<Model> = chain::method::v0::audit::Audit<Model>;
 
 fn main()
 {
-    let file = std::fs::OpenOptions::new().create(true).append(true).open("kernel-bench.csv").unwrap();
-
-    let mut writer = csv::WriterBuilder::new().has_headers(false).from_writer(file);
-
-    let mut handle = |(name, report): (& str, arc::analyze::BenchReport)|
-    {
-        for duration in report.durations.iter()
-        {
-            let duration = duration.as_nanos().to_string();
-
-            writer.write_record(& [name, & duration]).unwrap();
-
-            writer.flush().unwrap();
-        };
-    };
+    let mut handle = arc::analyze::get_bench_write_handle("kernel-bench.csv", "kernel-bench-statistics.csv");
     
     let node_count = SIZE;
     let unit_count = SIZE;
@@ -33,9 +19,10 @@ fn main()
     arc::bench_cases!(
         "V0_object",
         AuditV0<_>, 
-        handle, model,
+        handle, 
+        model,
         MINIMUM, PREPARE, TIMEOUT,
-        Some(chain::validate),
+        chain::validate,
         [F1R Q1 C1R P2],
         [F1R Q1 C1X P2],
         [F1X Q1 C1R P2],
@@ -57,9 +44,10 @@ fn main()
     arc::bench_cases!(
         "V1_scalar",
         AuditV0<_>,
-        handle, model,
+        handle, 
+        model,
         MINIMUM, PREPARE, TIMEOUT,
-        Some(chain::validate),
+        chain::validate,
         [F1R Q1 C1R P2],
         [F1R Q1 C1X P2],
         [F1R Q1 C2R P2],
