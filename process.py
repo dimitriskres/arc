@@ -67,7 +67,7 @@ TUNE_DISPLAY_METRICS = [
         ('Elapsed Time', 0, 's'),
         ('Clockticks', 0, 'i'),
         ('Instructions Retired', 0, 'i'),
-        ('CPI Rate', 0, 'd%'),
+        ('CPI Rate', 0, 'd'),
         ('MUX Reliability', 0, 'p%'),
     ],
     [
@@ -340,6 +340,8 @@ def tune_display(table: list[dict[str, str]]) -> list[tuple[str, str]]:
                     data = f'{float(data):.2f}s'
                 case 'i':
                     data = f'{int(data):,}'
+                case 'd':
+                    data = f'{float(data):.3f}'
                 case 'd%':
                     data = f'{float(data):.1f}%'
                 case 'p%':
@@ -699,6 +701,8 @@ def main_display():
     
     kernel_bench_csv_path = KERNEL_BENCH_CSV_PATH
     
+    kernel_bench_statistics_csv_path = KERNEL_BENCH_STATISTICS_CSV_PATH
+    
     solver_bench_csv_path = SOLVER_BENCH_CSV_PATH
     
     kernel_bench_rows, kernel_bench_text, kernel_bench_contribution_text = kernel_bench_display()
@@ -758,6 +762,7 @@ def main_display():
         fast_object_R_name = fast_object_R_name,
         fast_object_R_time = fast_object_R_time,
         kernel_bench_csv_path = get_url_path(kernel_bench_csv_path),
+        kernel_bench_statistics_csv_path = get_url_path(kernel_bench_statistics_csv_path),
         solver_bench_mzn_path = get_url_path(ZINC_MZN_PATH),
         solver_bench_csv_path = get_url_path(solver_bench_csv_path),
         solver_bench_svg_path = get_url_path(solver_bench_svg_path),

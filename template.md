@@ -1,4 +1,4 @@
-All means reported in milliseconds. Standard deviation reported in % of the mean. 
+All time means reported in milliseconds. Standard deviation reported in % of the mean. Memory reported in MiB.
 
 ### Cross-Solver Benchmark
 
@@ -19,7 +19,9 @@ Reference from [kernel-bench.csv]({kernel_bench_csv_path}):
 
 {kernel_bench_text}
 
-Contribution of duration per module:
+Each module is compared against the fastest implementation while keeping all other configuration parameters constant. Differences in solve duration and action counts are averaged across all applicable comparisons.
+
+Reference from [kernel-bench-statistics.csv]({kernel_bench_statistics_csv_path}):
 
 {kernel_bench_contribution_text}
 
