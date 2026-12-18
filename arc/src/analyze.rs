@@ -144,7 +144,7 @@ pub struct BenchReport
     pub durations: Box<[std::time::Duration]>
 }
 
-pub fn bench<Model, Audit, Field, Queue, Cache, Probe>(model: Model, minimum: usize, prepare: std::time::Duration, mut timeout: std::time::Duration, validate: fn(Model, & Field) -> String) -> BenchReport
+pub fn bench<Model, Audit, Field, Queue, Cache, Probe>(model: Model, minimum: usize, prepare: std::time::Duration, timeout: std::time::Duration, validate: fn(Model, & Field) -> String) -> BenchReport
 where
     Model: crate::model::ModelLike + Copy,
     Audit: crate::assert::audit::AuditLike<Model, Field> + crate::coerce::revert::Revertible,
@@ -154,44 +154,37 @@ where
     Probe: crate::coerce::probe::ProbeLike<Model, Field> + crate::coerce::revert::Revertible,
     crate::coerce::solver::Solver<Model, Audit, Field, Queue, Cache, Probe>: From<Model>
 {
-    timeout += prepare;
-
-    let instant = std::time::Instant::now();
-
-    let mut durations = Vec::new();
-
     let sample = gauge(model, PERPETUAL, validate).unwrap();
 
     println!("{:?}", sample);
 
     assert!(matches!(sample.signal, crate::coerce::signal::Signal::Finish), "bench gauge did not finish");
 
-    assert_eq!(sample.validation, "ok", "bench guage failed validation");
+    assert_eq!(sample.validation, "ok", "bench gauge failed validation");
 
-    loop
+    let warmup = std::time::Instant::now();
+
+    while warmup.elapsed() < prepare
     {
-        if durations.len() >= minimum && instant.elapsed() > timeout
-        {
-            break;
-        };
-
         let report = solve(model);
 
-        assert!(matches!(report.signal, crate::coerce::signal::Signal::Finish), "bentch solve did not finish");
-
-        if instant.elapsed() < prepare
-        {
-            continue;
-        };
-
-        durations.push(report.duration);
-
-        print!("{:0.2?} ", report.duration);
-
-        std::io::Write::flush(& mut std::io::stdout()).unwrap();
+        assert!(matches!(report.signal, crate::coerce::signal::Signal::Finish), "warm-up solve did not finish");
     };
 
-    println!("");
+    let mut durations = Vec::new();
+
+    let instant = std::time::Instant::now();
+
+    while durations.len() < minimum || instant.elapsed() < timeout
+    {
+        let report = solve(model);
+
+        assert!(matches!(report.signal, crate::coerce::signal::Signal::Finish), "bench solve did not finish");
+
+        durations.push(report.duration);
+    };
+
+    println!("{} timed solves", durations.len());
 
     let durations = durations.into_boxed_slice();
 
@@ -202,11 +195,11 @@ where
 
 pub fn get_bench_write_handle(duration_file_path: & str, showcase_file_path: & str) -> impl FnMut((&str, BenchReport))
 {
-    let duration_file = std::fs::OpenOptions::new().create(true).append(true).open(duration_file_path).unwrap();
+    let duration_file = std::fs::File::create(duration_file_path).unwrap();
 
     let mut duration_writer = csv::WriterBuilder::new().has_headers(false).from_writer(duration_file);
 
-    let showcase_file = std::fs::OpenOptions::new().create(true).append(true).open(showcase_file_path).unwrap();
+    let showcase_file = std::fs::File::create(showcase_file_path).unwrap();
 
     let mut showcase_writer = csv::WriterBuilder::new().has_headers(false).from_writer(showcase_file);
 
@@ -236,6 +229,7 @@ pub fn get_bench_write_handle(duration_file_path: & str, showcase_file_path: & s
         ];
 
         showcase_writer.write_record(& sample_row).unwrap();
+        showcase_writer.flush().unwrap();
     };
 
     return handle;

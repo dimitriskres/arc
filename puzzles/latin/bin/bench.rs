@@ -2,7 +2,7 @@
 const SIZE: arc::codec::Scalar = 30;
 
 const MINIMUM: usize = 5;
-const PREPARE: std::time::Duration = std::time::Duration::from_millis(200);
+const PREPARE: std::time::Duration = std::time::Duration::from_secs(1);
 const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(2);
 
 type AuditV0<Model> = latin::method::v0::audit::Audit<Model>;

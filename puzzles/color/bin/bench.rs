@@ -38,6 +38,7 @@ fn main()
         model,
         MINIMUM, PREPARE, TIMEOUT,
         color::validate,
+        [F1R Q1 C1R P2],
         [F1R Q1 C1X P2],
         [F1X Q1 C1R P2],
         [F1X Q1 C1X P2],
@@ -634,12 +635,13 @@ fn main()
     let model = & color::method::v1::model::ObjectModel::new(edges.clone(), unit_count);
 
     arc::bench_cases!(
-        "v1_object",
+        "V1_object",
         AuditV1<_>, 
         handle, 
         model,
         MINIMUM, PREPARE, TIMEOUT,
         color::validate,
+        [F1R Q1 C1R P2],
         [F1R Q1 C1X P2],
         [F1X Q1 C1R P2],
         [F1X Q1 C1X P2],
@@ -658,7 +660,7 @@ fn main()
     let model = & color::method::v1::model::ScalarModel::new(edges.clone(), unit_count);
     
     arc::bench_cases!(
-        "v1_scalar",
+        "V1_scalar",
         AuditV1<_>,
         handle, 
         model,

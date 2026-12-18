@@ -104,7 +104,7 @@ BASE_TEMPLATE_PATH = os.path.join(BASE_PATH, 'template.md')
 BASE_README_PATH = os.path.join(BASE_PATH, 'README.md')
 
 def run(command: list[str], capture: bool = False, stdout = None, stderr = None, text: bool = True, timeout: int | None = None, codes = [0]):
-    """Measure peak committed bytes across a fresh Windows job, including child processes."""
+   
     import msvcrt
     import win32api
     import win32con
@@ -446,14 +446,14 @@ def solver_bench(writer, name: str):
                 setup_match = SOLVER_BENCH_SETUP_TIME_PATTERN.search(output)
 
                 if setup_match is None:
-                    setup_duration = 0
+                    setup_duration = None
                 else:
                     setup_duration = int(decimal.Decimal(setup_match.group(1)) * 1_000_000_000)
                     
                 solve_match = SOLVER_BENCH_SOLVE_TIME_PATTERN.search(output)
 
                 if solve_match is None:
-                    solve_duration = 0
+                    raise ValueError(f"Missing solveTime for {name} at tick {tick}")
                 else:
                     solve_duration = int(decimal.Decimal(solve_match.group(1)) * 1_000_000_000)
                 
@@ -524,7 +524,11 @@ def kernel_bench_display():
     samples = {}
     
     with open(KERNEL_BENCH_STATISTICS_CSV_PATH, 'r', encoding = 'utf-8-sig', newline = '') as file:
-        for name, _, locates, settles, negates, selects, coerces, reverts, _ in csv.reader(file):
+        for name, _, locates, settles, negates, selects, coerces, reverts, validation in csv.reader(file):
+            if name.lower() in samples:
+                raise ValueError(f"Duplicate kernel sample for {name}")
+            if validation != 'ok':
+                raise ValueError(f"Invalid sample for {name}: {validation}")
             samples[name.lower()] = KernelSample(int(locates), int(settles), int(negates), int(selects), int(coerces), int(reverts))
 
     records = collections.defaultdict(list)
@@ -532,9 +536,15 @@ def kernel_bench_display():
         for (name, duration) in csv.reader(file):
             records[name].append(int(duration))
             
+    keys = {name.lower() for name in records}
+    if not keys or len(keys) != len(records) or keys != samples.keys():
+        raise ValueError(f"Kernel timings and samples disagree. Check {sorted(keys ^ samples.keys())} and configuration casing.")
+
     means = {}
     rows = []
     for configuration, durations in records.items():
+        if len(durations) < 5:
+            raise ValueError(f"Incomplete timings for {configuration}")
         version, type, name = configuration.split('_', 2)
         version = version.lower().removeprefix('v')
         modules = (part.ljust(3, ' ') for part in name.split('_') if not part.startswith('P'))
@@ -543,6 +553,9 @@ def kernel_bench_display():
         stdv = statistics.stdev(durations)
         stdv = stdv / mean * 100
         mean = mean / 1_000_000
+        if stdv > 10:
+            median = statistics.median(durations) / 1_000_000
+            print(f"{configuration}  n={len(durations)}  mean={mean:.3f} ms  median={median:.3f} ms  max={max(durations) / 1_000_000:.3f} ms", file = sys.stderr)
         means[configuration] = mean
         rows.append([type, name, version, mean, stdv, *samples[configuration.lower()][1:]])
         
@@ -581,23 +594,23 @@ def solver_bench_display():
     with open(SOLVER_BENCH_CSV_PATH, 'r', newline = '') as file:
         for tick, name, version, setup_duration, solve_duration, *memory in csv.reader(file):
             peak_memory = int(memory[0]) if memory and memory[0].strip() else None
-            records[(int(tick), name, version)].append((int(setup_duration), int(solve_duration), peak_memory))
+            records[(int(tick), name, version)].append((int(setup_duration) if setup_duration else None, int(solve_duration), peak_memory))
             
     rows = []
     for (tick, name, version), durations in records.items():
         setup_durations, solve_durations, peak_memories = zip(*durations)
-        setup_mean = statistics.mean(setup_durations)
-        setup_stdv = relative_stdv(setup_durations, setup_mean)
+        setup_mean = statistics.mean(setup_durations) if None not in setup_durations else None
+        setup_stdv = relative_stdv(setup_durations, setup_mean) if setup_mean is not None else None
         solve_mean = statistics.mean(solve_durations)
         solve_stdv = relative_stdv(solve_durations, solve_mean)
-        setup_mean = setup_mean / 1_000_000
+        setup_mean = setup_mean / 1_000_000 if setup_mean is not None else None
         solve_mean = solve_mean / 1_000_000
         memories = [memory / 1_048_576 for memory in peak_memories if memory is not None]
         memory_mean = statistics.mean(memories) if memories else None
         memory_stdv = relative_stdv(memories, memory_mean)
         rows.append([tick, name, version, setup_mean, setup_stdv, solve_mean, solve_stdv, memory_mean, memory_stdv])
         
-    rows = sorted(rows, key = lambda row: (- row[0], row[3] + row[5], row[6] or 0, row[4] or 0))
+    rows = sorted(rows, key = lambda row: (- row[0], row[3] is None, (row[3] or 0) + row[5], row[6] or 0, row[4] or 0))
     
     tabrows = []
     
@@ -620,43 +633,26 @@ def solver_bench_display():
 
 def solver_bench_plot():
     
-    records = collections.defaultdict(list)
-
-    with open(SOLVER_BENCH_CSV_PATH, 'r', newline = '') as file:
-        for tick, name, version, setup_duration, solve_duration, *_ in csv.reader(file):
-            total_duration = int(setup_duration) + int(solve_duration)
-            records[(name, version, int(tick))].append(total_duration)
-
+    rows, _ = solver_bench_display()
     series = collections.defaultdict(dict)
 
-    for (name, version, tick), durations in records.items():
-        total_mean = statistics.mean(durations) / 1_000_000
-        series[(name, version)][tick] = total_mean
-
-    last_tick = max(tick for tick_values in series.values() for tick in tick_values)
-    last_tick_values = [tick_values[last_tick] for tick_values in series.values() if last_tick in tick_values]
-    last_tick_average = statistics.mean(last_tick_values)
-
-    values_below_average = [value for tick_values in series.values() for value in tick_values.values() if value < last_tick_average]
-    max_below_average = max(values_below_average)
-
-    first_tick_values = [tick_values[1] for tick_values in series.values() if 1 in tick_values]
-    max_first_tick = max(first_tick_values)
-
-    y_max = max_below_average + max_first_tick
+    for tick, name, version, setup, _, solve, *_ in rows:
+        series[(name, version)][tick] = (setup, solve)
 
     fig, ax = plt.subplots(figsize = (12, 7))
 
-    for (name, version), tick_values in sorted(series.items()):
-        ticks = sorted(tick_values)
-        means = [tick_values[tick] for tick in ticks]
-        ax.plot(ticks, means, marker = 'o', label = f'{name} ({version})')
+    for (name, version), values in sorted(series.items()):
+        ticks = sorted(values)
+        complete = all(setup is not None for setup, _ in values.values())
+        means = [sum(values[tick]) if complete else values[tick][1] for tick in ticks]
+        suffix = '' if complete else ' · solve only'
+        ax.plot(ticks, means, marker = 'o', linestyle = '-' if complete else '--', label = f'{name} ({version}){suffix}')
 
-    ax.set_title('Average Total Solver Time by Tick')
+    ax.set_title('Average Reported Solver Time by Tick')
     ax.set_xlabel('Tick')
-    ax.set_ylabel('Average setup + solve time (ms)')
+    ax.set_ylabel('Mean time (ms)')
     ax.set_xticks(range(1, 11))
-    ax.set_ylim(0, y_max)
+    ax.set_ylim(bottom = 0)
     ax.grid(True, alpha = 0.3)
     ax.legend(title = 'Solver', bbox_to_anchor = (1.02, 1), loc = 'upper left')
 
@@ -696,6 +692,9 @@ def main_perform():
     for name in SOLVERS:
         solver_uarch(name)
 
+def object_hashers(row):
+    return {part[-1] for part in row[1].split() if part.endswith(('X', 'R'))}
+
 def main_display():
     
     kernel_bench_csv_path = KERNEL_BENCH_CSV_PATH
@@ -709,8 +708,8 @@ def main_display():
     fast_key = lambda row: (row[3], row[4])
 
     fast_scalar_A_row = min((row for row in kernel_bench_rows if row[0] == 'scalar'), key = fast_key)
-    fast_object_X_row = min((row for row in kernel_bench_rows if row[0] == 'object' and 'X' in row[1]), key = fast_key)
-    fast_object_R_row = min((row for row in kernel_bench_rows if row[0] == 'object' and 'R' in row[1]), key = fast_key)
+    fast_object_X_row = min((row for row in kernel_bench_rows if row[0] == 'object' and object_hashers(row) == {'X'}), key = fast_key)
+    fast_object_R_row = min((row for row in kernel_bench_rows if row[0] == 'object' and object_hashers(row) == {'R'}), key = fast_key)
     
     fast_scalar_A_v = fast_scalar_A_row[2]
     fast_scalar_A_name = fast_scalar_A_row[1]

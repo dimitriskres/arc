@@ -2,7 +2,7 @@
 const SIZE: arc::codec::Scalar = 400;
 
 const MINIMUM: usize = 5;
-const PREPARE: std::time::Duration = std::time::Duration::from_millis(200);
+const PREPARE: std::time::Duration = std::time::Duration::from_secs(1);
 const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(2);
 
 type AuditV0<Model> = chain::method::v0::audit::Audit<Model>;
@@ -42,7 +42,7 @@ fn main()
     let model = & chain::method::v0::model::ScalarModel::new(node_count, unit_count);
     
     arc::bench_cases!(
-        "V1_scalar",
+        "V0_scalar",
         AuditV0<_>,
         handle, 
         model,

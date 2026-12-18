@@ -133,9 +133,9 @@ where
 {
     fn from(model: Model) -> Self
     {
-        let store = model.facts().collect();
+        let store = model.facts().collect::<Vec<_>>();
 
-        let dedup = model.facts().collect();
+        let dedup = store.iter().copied().collect();
 
         return Self::new(model, store, dedup);
     }
@@ -201,7 +201,12 @@ where
     {
         let fact_count = model.fact_count();
 
-        let store = bitset::like::BitSetLike::new(fact_count, true);
+        let mut store = BitSet::new(fact_count, false);
+
+        for fact in model.facts()
+        {
+            store.insert(fact as usize);
+        };
 
         return Self::new(model, store);
     }
@@ -283,9 +288,14 @@ where
     {
         let fact_count = model.fact_count();
 
-        let store = model.facts().collect();
+        let store = model.facts().collect::<Vec<_>>();
 
-        let dedup = bitset::like::BitSetLike::new(fact_count, true);
+        let mut dedup = BitSet::new(fact_count, false);
+
+        for fact in store.iter().copied()
+        {
+            dedup.insert(fact as usize);
+        };
 
         return Self::new(model, store, dedup);
     }
