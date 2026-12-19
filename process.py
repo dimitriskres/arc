@@ -780,5 +780,5 @@ def main_display():
         file.write(text)
     
 if __name__ == '__main__':
-    main_perform()
+    # main_perform()
     main_display()

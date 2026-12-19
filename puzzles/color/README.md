@@ -16,7 +16,7 @@ The field, queue, and cache components are each versioned independently, moving 
 
 A `tick` controls the scale of the puzzle. The graph is generated using an Erdős–Rényi `G(N, P)` model with `N = 100 * tick` and `P = 0.5`. The puzzle is always solved using `K = 200`, except for cross-module benchmarking, where `K = 100` were used with `N = 300`. The random number generator used is `Xoshiro256++` with a seed of `0` for reproducability. 
 
-All means reported in milliseconds. Standard deviation reported in % of the mean. 
+All time means reported in milliseconds. Standard deviation reported in % of the mean. Memory reported in MiB.
 
 ### Cross-Solver Benchmark
 
@@ -873,7 +873,9 @@ Reference from [kernel-bench.csv](kernel-bench.csv):
 | `scalar` | `F1R Q2R C2R` | `0` |         5268 |            4 |  11948896 |      9332 |      1133 |      1132 |         0 |
 | `scalar` | `F1R Q2R C1R` | `0` |         5274 |            0 |  11948896 |      9332 |      1133 |      1132 |         0 |
 
-Contribution of duration per module:
+Each module is compared against the fastest implementation while keeping all other configuration parameters constant. Differences in solve duration and action counts are averaged across all applicable comparisons.
+
+Reference from [kernel-bench-statistics.csv](kernel-bench-statistics.csv):
 
 | type   | module   | v   |   mean Δ time |   mean Δ settles |   mean Δ negates |   mean Δ reverts |
 |:-------|:---------|:----|--------------:|-----------------:|-----------------:|-----------------:|
@@ -950,7 +952,7 @@ Contribution of duration per module:
 Elapsed Time                           60.00s
 Clockticks                    294,991,432,000
 Instructions Retired        1,002,826,916,000
-CPI Rate                                 0.3%
+CPI Rate                                0.294
 MUX Reliability                         99.3%
 
 Retiring                                55.0%
@@ -982,7 +984,7 @@ Back-End Bound                          32.6%
 Elapsed Time                         60.01s
 Clockticks                  297,098,314,000
 Instructions Retired        920,473,336,000
-CPI Rate                               0.3%
+CPI Rate                              0.323
 MUX Reliability                       99.4%
 
 Retiring                              40.1%
@@ -1014,7 +1016,7 @@ Back-End Bound                        28.8%
 Elapsed Time                         60.00s
 Clockticks                  299,565,078,000
 Instructions Retired        247,717,612,000
-CPI Rate                               1.2%
+CPI Rate                              1.209
 MUX Reliability                       99.3%
 
 Retiring                              13.0%
@@ -1046,7 +1048,7 @@ Back-End Bound                        82.4%
 Elapsed Time                         59.99s
 Clockticks                  296,577,708,000
 Instructions Retired        871,927,700,000
-CPI Rate                               0.3%
+CPI Rate                              0.340
 MUX Reliability                       99.5%
 
 Retiring                              47.3%
@@ -1078,7 +1080,7 @@ Back-End Bound                        23.6%
 Elapsed Time                         59.99s
 Clockticks                  295,707,702,000
 Instructions Retired        962,341,938,000
-CPI Rate                               0.3%
+CPI Rate                              0.307
 MUX Reliability                       98.5%
 
 Retiring                              53.4%
